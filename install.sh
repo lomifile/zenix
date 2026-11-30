@@ -437,6 +437,7 @@ link_dotfiles() {
 
   link "$REPO/btop" "$CONFIG/btop"
   link "$REPO/fastfetch/config.jsonc" "$CONFIG/fastfetch/config.jsonc"
+  link "$REPO/fastfetch/logo.txt" "$CONFIG/fastfetch/logo.txt"
 
   # read via $FZF_DEFAULT_OPTS_FILE, exported from zsh/.zshrc
   link "$REPO/fzf/fzfrc" "$CONFIG/fzf/fzfrc"

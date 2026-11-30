@@ -33,32 +33,32 @@ gui:
   # apart, and every inactive element stays comfortably legible.
   theme:
     activeBorderColor:
-      - '#8aadf4'
+      - '#89b4fa'
       - bold
     inactiveBorderColor:
-      - '#b8c0e0'
+      - '#bac2de'
     searchingActiveBorderColor:
-      - '#f5a97f'
+      - '#fab387'
       - bold
     optionsTextColor:
-      - '#b8c0e0'
+      - '#bac2de'
     # The palette's own selection colour: a quiet fill, not a saturated bar.
     selectedLineBgColor:
-      - '#494d64'
+      - '#45475a'
     inactiveViewSelectedLineBgColor:
-      - '#363a4f'
+      - '#313244'
     cherryPickedCommitFgColor:
-      - '#24273a'
+      - '#1e1e2e'
     cherryPickedCommitBgColor:
-      - '#b7bdf8'
+      - '#b4befe'
     markedBaseCommitFgColor:
-      - '#24273a'
+      - '#1e1e2e'
     markedBaseCommitBgColor:
-      - '#eed49f'
+      - '#f9e2af'
     unstagedChangesColor:
-      - '#ed8796'
+      - '#f38ba8'
     defaultFgColor:
-      - '#cad3f5'
+      - '#cdd6f4'
     authorColors: {}
     branchColorPatterns: {}
   commitLength:

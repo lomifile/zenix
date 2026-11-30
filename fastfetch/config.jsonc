@@ -2,14 +2,11 @@
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
 
   "logo": {
-    "type": "builtin",
+    "type": "file",
+    "source": "~/.config/fastfetch/logo.txt",
     "color": {
       "1": "34",
-      "2": "90",
-      "3": "90",
-      "4": "37",
-      "5": "37",
-      "6": "97"
+      "2": "97"
     },
     "padding": { "top": 2, "left": 2, "right": 5 }
   },
@@ -43,7 +40,7 @@
     { "type": "terminal", "key": "󰆍 terminal" },
     { "type": "terminalfont", "key": "󰛖 font" },
     { "type": "display", "key": "󰍹 display", "compactType": "original-with-refresh-rate" },
-    { "type": "custom", "key": "󰸌 theme", "format": "Catppuccin Macchiato" },
+    { "type": "custom", "key": "󰸌 theme", "format": "Catppuccin Mocha" },
     "break",
 
     { "type": "custom", "format": "{#90}TOOLING  ───────────────────────────────────────" },

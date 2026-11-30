@@ -144,7 +144,7 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 -- here; GTK4/libadwaita and the portal-based apps (Chromium, Electron) read
 -- the gsettings color-scheme set below instead. Qt gets its dark palette
 -- from qt6ct.conf, installed alongside QT_QPA_PLATFORMTHEME above.
-hl.env("GTK_THEME", "catppuccin-macchiato-blue-standard+default")
+hl.env("GTK_THEME", "catppuccin-mocha-blue-standard+default")
 
 hl.on("hyprland.start", function()
 	refresh_displays()
@@ -160,18 +160,18 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("wl-paste --type text --watch cliphist store")
 	hl.exec_cmd("wl-paste --type image --watch cliphist store")
 	hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme prefer-dark")
-	hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme catppuccin-macchiato-blue-standard+default")
+	hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme catppuccin-mocha-blue-standard+default")
 	hl.exec_cmd("gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark")
 end)
 
 -- >>> zenix theme <<<
 local c = {
-	border_active_1 = "rgba(8aadf4cc)",
-	border_active_2 = "rgba(7dc4e4cc)",
-	border_inactive = "rgba(363a4fff)",
-	group_active = "rgba(b7bdf8cc)",
-	group_inactive = "rgba(363a4fff)",
-	shadow = 0x40181926,
+	border_active_1 = "rgba(89b4facc)",
+	border_active_2 = "rgba(74c7eccc)",
+	border_inactive = "rgba(313244ff)",
+	group_active = "rgba(b4befecc)",
+	group_inactive = "rgba(313244ff)",
+	shadow = 0x4011111b,
 }
 -- >>> end zenix theme <<<
 

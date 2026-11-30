@@ -45,11 +45,11 @@
       "weeks-pos": "left",
       "on-scroll": 1,
       "format": {
-        "months": "<span color='#cad3f5'><b>{}</b></span>",
-        "days": "<span color='#cad3f5'>{}</span>",
-        "weeks": "<span color='#8087a2'>W{}</span>",
-        "weekdays": "<span color='#8087a2'><b>{}</b></span>",
-        "today": "<span color='#8aadf4'><b>{}</b></span>"
+        "months": "<span color='#cdd6f4'><b>{}</b></span>",
+        "days": "<span color='#cdd6f4'>{}</span>",
+        "weeks": "<span color='#7f849c'>W{}</span>",
+        "weekdays": "<span color='#7f849c'><b>{}</b></span>",
+        "today": "<span color='#89b4fa'><b>{}</b></span>"
       }
     },
     // Spelled out rather than a bare `zenix-shell`: waybar inherits the
