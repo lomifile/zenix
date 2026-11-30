@@ -23,6 +23,12 @@ set -euo pipefail
 
 """
 
+WAYBAR_MODULES = {
+    "modules-left": ["hyprland/workspaces", "hyprland/window"],
+    "modules-center": ["clock"],
+    "modules-right": ["custom/cpu", "network", "custom/volume", "custom/battery", "custom/agenda"],
+}
+
 ZENIX_JSON = {
     "theme": "fixture",
     "wallpaper": {"desktop": "desk.png", "greeter": "greet.jpg"},
@@ -304,6 +310,8 @@ def make_repo(root: Path, *, wallpapers=("desk.png", "greet.jpg"),
         (wall / name).write_bytes(PNG_1x1)
 
     (root / "webapps").mkdir(exist_ok=True)
+    (root / "waybar").mkdir(exist_ok=True)
+    (root / "waybar" / "modules.json").write_text(json.dumps(WAYBAR_MODULES, indent=2) + "\n")
     make_theme(root)
     return Repo(root)
 

@@ -392,6 +392,8 @@ link_dotfiles() {
   # waybar and wofi are renamed on the way in
   link "$REPO/waybar/waybar-config.jsonc" "$CONFIG/waybar/config.jsonc"
   link "$REPO/waybar/waybar-style.css"    "$CONFIG/waybar/style.css"
+  [[ -s "$CONFIG/waybar/zenix-modules.json" ]] || run cp "$REPO/waybar/modules.json" "$CONFIG/waybar/zenix-modules.json"
+  [[ -e "$CONFIG/waybar/zenix-notch.css" ]] || run touch "$CONFIG/waybar/zenix-notch.css"
   # linked as a directory so new scripts are picked up without editing this
   # list; the modules shell out to statbar.sh and agenda.py
   link "$REPO/waybar/scripts"             "$CONFIG/waybar/scripts"
@@ -1040,6 +1042,7 @@ install_cli() {
   fi
 
   ok "zenix installed to ~/.local/bin/zenix"
+  run "$HOME/.local/bin/zenix" --repo "$REPO" notch apply --quiet || warn "zenix notch apply failed; waybar has no modules until it runs"
   info "run 'zenix status' from anywhere; it finds the repo via \$ZENIX_REPO or --repo"
 }
 

@@ -6,6 +6,7 @@ from zenix.commands import (
     display,
     keyboard,
     nightlight,
+    notch,
     status,
     theme,
     timezone,
@@ -13,6 +14,6 @@ from zenix.commands import (
     webapp,
 )
 
-MODULES = (status, config, display, nightlight, theme, wallpaper, keyboard, timezone, webapp, agenda)
+MODULES = (status, config, display, nightlight, theme, wallpaper, keyboard, timezone, webapp, agenda, notch)
 
 __all__ = ["MODULES"]

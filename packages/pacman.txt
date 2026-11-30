@@ -87,6 +87,7 @@ wireplumber
 alsa-utils
 pavucontrol
 playerctl
+cava
 ffmpeg
 gst-libav
 gst-plugins-base

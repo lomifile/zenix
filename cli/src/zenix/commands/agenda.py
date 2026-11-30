@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 from zenix import agenda as core
 from zenix.console import header, info, ok, warn
 
@@ -24,15 +26,16 @@ def cmd_fetch(ctx, repo, args) -> None:
         info(f"would fetch and write {core.cache_path()}")
         return
 
-    events, error = core.fetch()
-    path = core.write_cache(events, error)
+    days, error = core.fetch_window()
+    events = core.events_on(days, date.today())
+    path = core.write_cache(events, error, days)
 
     # The cache is written either way: the bar shows the error rather than
     # going blank, and a transient failure does not wipe a good agenda.
     if error:
         warn(f"{error} (cached, so the bar can show it)")
     else:
-        ok(f"{len(events)} event(s) -> {path}")
+        ok(f"{len(events)} event(s) today, {sum(len(v) for v in days.values())} in the window -> {path}")
 
 
 def cmd_show(ctx, repo, args) -> None:

@@ -24,9 +24,9 @@ class Parser(unittest.TestCase):
     def test_every_command_module_is_wired_in(self):
         text = self.parser.format_help()
         for name in ("status", "config", "display", "nightlight", "theme", "wallpaper", "keyboard", "timezone",
-                     "webapp", "agenda"):
+                     "webapp", "agenda", "notch"):
             self.assertIn(name, text)
-        self.assertEqual(len(MODULES), 10)
+        self.assertEqual(len(MODULES), 11)
 
     def test_a_command_is_required(self):
         with self.assertRaises(SystemExit):

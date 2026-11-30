@@ -17,10 +17,17 @@ window.
 shell/
   shell.qml                     the host: plugin loading and the `shell` IPC target
   Commons/                      Color and Style, imported as `qs.Commons`
-  Ui/                           Overlay, KeyHint, StatusDot, imported as `qs.Ui`
-  services/
+  Ui/                           Overlay, KeyHint, StatusDot, MonthGrid, imported as `qs.Ui`
+  services/                     imported as `qs.services`
     PluginRegistry.qml          finds plugins and reads their manifests
+    ZenixConfig.qml             zenix.json merged with ~/.config/zenix/config.json, live
+    NotificationFeed.qml        the one NotificationServer, shared by banners and notch
+    Agenda.qml                  the agenda cache, shared by calendar and notch
+    config.js                   pure merge/defaults logic, unit-tested with node
+  tests/                        `node --test 'shell/tests/*.test.mjs'`
   plugins/
+    notch/                      macOS-style notch over waybar's center (SUPER + SHIFT + N pins)
+    notch-settings/             switches for the notch (right-click its waybar icon)
     notifications/              banners in the top right (always on)
     power/                      lock / log out / sleep / restart / shut down (SUPER + M)
     tabs/                       the group tab bar along the bottom (always on)
@@ -345,6 +352,136 @@ Hyprland fills with the group's addresses *in tab order*, so the bar draws them
 in the order the keys cycle through. That field only refreshes on
 `refreshToplevels()`, so the service asks for one on the events that can change
 a group, debounced 40ms to collapse the burst that arrives when a window opens.
+
+## Notch
+
+A Dynamic-Island-style notch, after boring.notch and NotchNook: an opaque
+pill flush with the top edge over waybar's center, straight sides and rounded
+bottom corners, one per monitor. It is filled with the theme's `surface`, never
+translucent, and `hyprland.lua` turns blur off for `zenix-notch`.
+
+| | |
+|---|---|
+| hover | expands after 150ms, collapses 350ms after the pointer leaves |
+| click | pins it open; a click outside or `Esc` unpins |
+| `SUPER + SHIFT + N` | pin / unpin on the focused monitor |
+| scroll | volume, 5% a step |
+| `←` `→`, `h` `l` (pinned) | switch tab |
+| `Space` (pinned) | play / pause |
+| `[` `]`, `k` `j` (pinned, Calendar) | previous / next day |
+| `t` (pinned, Calendar) | back to today |
+
+Collapsed, it is a small status bar of its own: workspaces on the left (all the
+same size, the active one filled, overflowing into `‹n` / `+n` counts past five,
+with the active one always in view), date and time in the middle, followed by
+visualizer bars while something plays, and battery on the right, red at or
+below `battery.low` and green while charging. The workspaces are buttons:
+a click switches to that workspace, and `‹n` / `+n` jump to the nearest hidden
+one. Pointing at them never expands or pins the notch, so the button you aimed
+at is still there when you click. Short events take that over for
+a moment, picked by `resolveActivity()` in
+[`plugins/notch/activity.js`](plugins/notch/activity.js) in this order: the
+volume/brightness HUD, a notification peek, and the 4-second battery flash on
+plugging in or out. Expanded, it shows tabs:
+
+- **Home**: the media card, and beside it the desktop: workspace chips (click
+  to switch), the focused app and window title, the keyboard layout (click
+  for the next one), and Wi-Fi / Bluetooth chips that jump to their tabs.
+  Volume slider and battery along the bottom.
+- **System**: CPU, memory and network as cards, each with a 60-second graph
+  sampled every 2s from `/proc` (download and upload share the network one).
+  Clicking CPU or memory opens btop on the matching preset, like waybar.
+- **Wi-Fi**: the radio switch, the current network with live rates, and nearby
+  networks; a click joins a saved or open one, leaves the current one, or hands
+  a new secured one to the Wi-Fi popup for its password.
+- **Bluetooth**: the adapter switch, a scan button, and paired devices with
+  battery; a click connects or disconnects.
+- **Calendar**: see below.
+
+Wi-Fi and Bluetooth reuse the popups' own services, polling only while the
+notch is expanded. `zenix-shell notch tab <name>` opens the notch pinned on a
+tab, which is handy for a keybind.
+
+The Calendar tab follows boring.notch rather than the popup: a month grid is
+too tall for a notch, so the month and year sit on the left and a horizontal
+strip of days, a week back and two weeks ahead, scrolls beside them. Today is
+the filled disc, the selected day is the highlighted cell, and a click or a
+scroll picks another. Under it is that day's agenda, all-day events first,
+with finished events dimmed and the list scrolled to the next one coming up.
+It reads the `days` map that `zenix agenda fetch` writes into the agenda cache
+(one gcalcli call for the whole window); `events` in the same file is still
+today only, so waybar and the calendar popup read it as before. An older cache
+without `days` shows today and nothing else.
+
+While the notch is on it takes over every waybar module and the bar's
+background: waybar is left transparent with only the notch toggle at the far
+right, and the notch carries the clock, workspaces, window title, CPU, memory,
+network, Bluetooth, volume, battery, keyboard layout and agenda. It also
+replaces the top-right notification banners with a peek in the notch (critical
+ones still get a banner). Turning it off gives all of that back, background
+included.
+
+### Turning it on and off
+
+The notch icon at the far right of waybar: left-click runs `zenix notch
+toggle`, right-click opens the settings popup. From a terminal:
+
+```bash
+zenix notch on | off | toggle   # writes notch.enabled to ~/.config/zenix/config.json
+zenix notch apply               # rewrite waybar's module layout from the config
+zenix notch status
+```
+
+Waybar's module lists are not in `waybar-config.jsonc` any more. The canonical
+layout is [`waybar/modules.json`](../waybar/modules.json); `zenix notch apply`
+writes `~/.config/waybar/zenix-modules.json` from it, minus whatever the notch
+absorbs, plus the notch icon, and waybar reads that through `include`. The
+generated file lives outside the repo, so toggling never dirties the checkout.
+The same goes for the bar's background: `waybar-style.css` starts with
+`@import url("zenix-notch.css")`, and `zenix notch apply` writes that file
+next to the config, making the bar transparent while the notch is on and empty
+otherwise. The rule uses `window#waybar:not(#zenix-notch-off)` so it outranks
+the theme's own `window#waybar` background even though it is imported first.
+`hyprland.lua` runs `zenix notch apply` right before starting waybar, and
+`install.sh` runs it once after installing the CLI. To change the bar's layout,
+edit `waybar/modules.json`, not the generated file.
+
+### Configuration
+
+The `notch` section of `zenix.json` holds the defaults; anything in the same
+section of `~/.config/zenix/config.json` overrides it per machine. The shell
+watches both files, so a change applies without a restart. `zenix config set
+notch.<key> <value> --local` is the easy way to write one, and re-applies the
+waybar layout when it has to.
+
+| Key | Default | |
+|---|---|---|
+| `enabled` | `true` | |
+| `absorb` | every module | waybar modules the notch takes over; drop one to keep it in the bar |
+| `size` | 380 / 380 / 720×260 | collapsed, with an activity, expanded |
+| `hover` | 150 / 350 | open and close delay, ms |
+| `tabs` | home, system, wifi, bluetooth, calendar | order and which tabs exist |
+| `features` | all `true` | `media`, `hud`, `notifications`, `battery`, `visualizer` |
+| `media.preferredPlayers` | `["spotify"]` | MPRIS identities picked first when several play |
+| `media.bars` | `6` | visualizer bars |
+| `hud.timeout` | `1500` | ms the HUD stays up |
+| `notifications` | 4000, `true` | peek time, and whether peeks replace banners |
+| `battery.low` | `20` | percent at which the collapsed battery turns red |
+| `clock` | `HH:mm`, `ddd d MMM` | Qt time and date formats |
+| `hideOnFullscreen` | `true` | the HUD still flashes over fullscreen |
+
+A key with the wrong type falls back to its default rather than breaking the
+notch, and a config file that stops parsing keeps the last good one.
+
+### Where the data comes from
+
+Media is MPRIS, through Quickshell's `Mpris`; the bars come from one `cava`
+process, started only while something plays, and fall back to an animation
+when cava is not installed. Volume is Pipewire's default sink, so the HUD
+appears whatever changed the volume. Brightness has no change event, so the
+first `/sys/class/backlight/*` is re-read every 250ms, and not at all on a
+machine without one. Battery is UPower's display device. The HUD and peeks
+only appear on the focused monitor.
 
 ## Notifications
 

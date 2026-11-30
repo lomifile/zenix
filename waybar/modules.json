@@ -1,0 +1,19 @@
+{
+  "modules-left": [
+    "hyprland/workspaces",
+    "hyprland/window"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "custom/cpu",
+    "custom/memory",
+    "network",
+    "bluetooth",
+    "custom/volume",
+    "custom/battery",
+    "hyprland/language",
+    "custom/agenda"
+  ]
+}

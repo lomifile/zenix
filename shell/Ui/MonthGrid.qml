@@ -21,7 +21,7 @@ Item {
   readonly property date shown: new Date(today.getFullYear(), today.getMonth() + monthOffset, 1)
   readonly property string title: shown.toLocaleDateString(Qt.locale(), "MMMM yyyy")
 
-  readonly property int cell: 32
+  property int cell: 32
 
   implicitWidth: cell * 7
   implicitHeight: header.height + Style.gap + grid.height
@@ -104,7 +104,7 @@ Item {
             ? Theme.foreground
             : (modelData.inMonth ? Theme.foreground : Theme.faint)
           font.family: Style.font.family
-          font.pixelSize: Style.font.body
+          font.pixelSize: Math.min(Style.font.body, Math.round(root.cell * 0.6))
           font.weight: modelData.isToday ? Font.DemiBold : Font.Normal
         }
       }

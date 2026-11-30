@@ -598,3 +598,9 @@ def contrast(a: str, b: str) -> float:
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ShellTheme(unittest.TestCase):
+    def test_shell_theme_has_an_opaque_surface(self):
+        t = theme.Theme("fixture", json.loads(json.dumps(FIXTURE_THEME)))
+        self.assertIn('readonly property color surface: "#ff483838"', theme.render_shell_theme(t))

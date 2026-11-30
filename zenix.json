@@ -23,5 +23,66 @@
     "transition_minutes": 30,
     "latitude": 45.81,
     "longitude": 15.98
+  },
+  "notch": {
+    "enabled": true,
+    "absorb": [
+      "hyprland/workspaces",
+      "hyprland/window",
+      "clock",
+      "custom/cpu",
+      "custom/memory",
+      "network",
+      "bluetooth",
+      "custom/volume",
+      "custom/battery",
+      "hyprland/language",
+      "custom/agenda"
+    ],
+    "size": {
+      "collapsedWidth": 380,
+      "activityWidth": 380,
+      "expandedWidth": 720,
+      "expandedHeight": 260
+    },
+    "hover": {
+      "openDelay": 150,
+      "closeDelay": 350
+    },
+    "tabs": [
+      "home",
+      "system",
+      "wifi",
+      "bluetooth",
+      "calendar"
+    ],
+    "features": {
+      "media": true,
+      "hud": true,
+      "notifications": true,
+      "battery": true,
+      "visualizer": true
+    },
+    "media": {
+      "preferredPlayers": [
+        "spotify"
+      ],
+      "bars": 6
+    },
+    "hud": {
+      "timeout": 1500
+    },
+    "notifications": {
+      "peekTimeout": 4000,
+      "replaceBanners": true
+    },
+    "battery": {
+      "low": 20
+    },
+    "clock": {
+      "format": "HH:mm",
+      "dateFormat": "ddd d MMM"
+    },
+    "hideOnFullscreen": true
   }
 }

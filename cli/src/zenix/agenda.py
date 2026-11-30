@@ -18,8 +18,13 @@ TIMEOUT_SECONDS = 20
 
 # gcalcli --tsv columns: start_date, start_time, end_date, end_time, title
 _TSV_MIN_FIELDS = 5
+_START_DATE_INDEX = 0
 _START_TIME_INDEX = 1
+_END_TIME_INDEX = 3
 _TITLE_INDEX = 4
+
+WINDOW_PAST_DAYS = 7
+WINDOW_FUTURE_DAYS = 14
 
 # gcalcli 4.5 labels its TSV. Matching the row rather than blindly dropping the
 # first line keeps this working against versions that emit no header.
@@ -41,8 +46,8 @@ class Event:
         return self.time or "All day"
 
 
-def parse_tsv(text: str) -> list[Event]:
-    events = []
+def _rows(text: str) -> list[list[str]]:
+    rows = []
     for line in text.strip().splitlines():
         if not line.strip():
             continue
@@ -50,9 +55,24 @@ def parse_tsv(text: str) -> list[Event]:
         if tuple(p.strip() for p in parts[:len(_TSV_HEADER)]) == _TSV_HEADER:
             continue
         if len(parts) >= _TSV_MIN_FIELDS:
-            events.append(Event(time=parts[_START_TIME_INDEX].strip(),
-                                title=parts[_TITLE_INDEX].strip()))
-    return events
+            rows.append([p.strip() for p in parts])
+    return rows
+
+
+def parse_tsv(text: str) -> list[Event]:
+    return [Event(time=r[_START_TIME_INDEX], title=r[_TITLE_INDEX]) for r in _rows(text)]
+
+
+def parse_days(text: str) -> dict[str, list[dict]]:
+    days: dict[str, list[dict]] = {}
+    for r in _rows(text):
+        days.setdefault(r[_START_DATE_INDEX], []).append(
+            {"time": r[_START_TIME_INDEX], "end": r[_END_TIME_INDEX], "title": r[_TITLE_INDEX]})
+    return days
+
+
+def events_on(days: dict[str, list[dict]], day: date) -> list[Event]:
+    return [Event(time=e.get("time", ""), title=e.get("title", "")) for e in days.get(day.isoformat(), [])]
 
 
 def fetch(span: tuple[str, str] | None = None) -> tuple[list[Event], str | None]:
@@ -68,6 +88,19 @@ def fetch(span: tuple[str, str] | None = None) -> tuple[list[Event], str | None]
         start = date.today()
         span = (start.isoformat(), (start + timedelta(days=1)).isoformat())
 
+    text, error = _gcalcli(span)
+    return ([], error) if error else (parse_tsv(text), None)
+
+
+def fetch_window(today: date | None = None) -> tuple[dict[str, list[dict]], str | None]:
+    today = today or date.today()
+    span = ((today - timedelta(days=WINDOW_PAST_DAYS)).isoformat(),
+            (today + timedelta(days=WINDOW_FUTURE_DAYS + 1)).isoformat())
+    text, error = _gcalcli(span)
+    return ({}, error) if error else (parse_days(text), None)
+
+
+def _gcalcli(span: tuple[str, str]) -> tuple[str, str | None]:
     try:
         result = subprocess.run(
             ["gcalcli", "agenda", span[0], span[1], "--tsv"],
@@ -79,26 +112,26 @@ def fetch(span: tuple[str, str] | None = None) -> tuple[list[Event], str | None]
             stdin=subprocess.DEVNULL,
         )
     except FileNotFoundError:
-        return [], "gcalcli is not installed"
+        return "", "gcalcli is not installed"
     except subprocess.TimeoutExpired:
-        return [], "gcalcli timed out"
+        return "", "gcalcli timed out"
     except OSError as exc:
-        return [], f"could not run gcalcli: {exc}"
+        return "", f"could not run gcalcli: {exc}"
 
     if result.returncode != 0:
-        # gcalcli exits non-zero before the OAuth handshake has been done.
-        return [], "not authenticated — run 'gcalcli init'"
+        return "", "not authenticated — run 'gcalcli init'"
 
-    return parse_tsv(result.stdout), None
+    return result.stdout, None
 
 
-def write_cache(events: list[Event], error: str | None) -> Path:
+def write_cache(events: list[Event], error: str | None, days: dict | None = None) -> Path:
     path = cache_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "error": error,
         "events": [asdict(e) for e in events],
+        "days": days or {},
     }
     # Written via a temporary file so waybar can never read a half-written one.
     tmp = path.with_suffix(".json.tmp")

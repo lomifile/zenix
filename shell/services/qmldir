@@ -1,0 +1,5 @@
+module qs.services
+PluginRegistry 1.0 PluginRegistry.qml
+singleton ZenixConfig 1.0 ZenixConfig.qml
+singleton NotificationFeed 1.0 NotificationFeed.qml
+singleton Agenda 1.0 Agenda.qml

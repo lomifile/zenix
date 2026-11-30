@@ -9,18 +9,7 @@
   "margin-left": 0,
   "margin-right": 0,
 
-  "modules-left": ["hyprland/workspaces", "hyprland/window"],
-  "modules-center": ["clock"],
-  "modules-right": [
-    "custom/cpu",
-    "custom/memory",
-    "network",
-    "bluetooth",
-    "custom/volume",
-    "custom/battery",
-    "hyprland/language",
-    "custom/agenda"
-  ],
+  "include": ["~/.config/waybar/zenix-modules.json"],
 
   "hyprland/workspaces": {
     "format": "{name}",
@@ -73,6 +62,14 @@
     "interval": 60,
     "on-click": "xdg-open https://calendar.google.com",
     "on-click-right": "systemctl --user start zenix-agenda.service"
+  },
+
+  "custom/notch": {
+    "exec": "~/.local/bin/zenix notch status --waybar",
+    "return-type": "json",
+    "interval": "once",
+    "on-click": "~/.local/bin/zenix notch toggle",
+    "on-click-right": "~/.local/bin/zenix-shell shell toggle zenix.notch-settings"
   },
 
   "hyprland/language": {

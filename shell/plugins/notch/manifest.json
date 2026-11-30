@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "zenix.notch",
+  "name": "Notch",
+  "version": "1.0.0",
+  "author": "zenix",
+  "description": "A macOS-style notch over the bar's center",
+  "kinds": [
+    "panel"
+  ],
+  "keepLoaded": true,
+  "autostart": true,
+  "entryPoints": {
+    "panel": "Notch.qml"
+  }
+}

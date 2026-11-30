@@ -1,3 +1,5 @@
+@import url("zenix-notch.css");
+
 /* >>> zenix theme <<< */
 @define-color bar-bg rgba(30, 30, 46, 0.7);
 @define-color fg #cdd6f4;
@@ -101,6 +103,7 @@ window#waybar.empty #window {
 #custom-volume,
 #custom-battery,
 #custom-agenda,
+#custom-notch,
 #language,
 #network,
 #bluetooth {
@@ -118,6 +121,7 @@ window#waybar.empty #window {
 #custom-volume:hover,
 #custom-battery:hover,
 #custom-agenda:hover,
+#custom-notch:hover,
 #language:hover,
 #network:hover,
 #bluetooth:hover {
@@ -149,3 +153,6 @@ tooltip label {
     font-family: "JetBrainsMono Nerd Font";
     padding: 4px;
 }
+
+#custom-notch.on  { color: @accent; }
+#custom-notch.off { color: @grey; }

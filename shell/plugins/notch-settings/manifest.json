@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "zenix.notch-settings",
+  "name": "Notch settings",
+  "version": "1.0.0",
+  "author": "zenix",
+  "description": "Switches for the notch: features, absorbed waybar modules, tabs",
+  "kinds": [
+    "overlay"
+  ],
+  "keepLoaded": false,
+  "entryPoints": {
+    "overlay": "Settings.qml"
+  }
+}

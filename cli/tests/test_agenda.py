@@ -235,3 +235,64 @@ class CacheAge(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ParseDays(unittest.TestCase):
+    def test_groups_events_by_start_date_with_end_times(self):
+        text = (f"{HEADER}\n"
+                "2026-09-03\t09:30\t2026-09-03\t10:00\tStandup\n"
+                "2026-09-03\t\t2026-09-04\t\tHoliday\n"
+                "2026-09-05\t14:00\t2026-09-05\t15:30\tReview\n")
+        self.assertEqual(agenda.parse_days(text), {
+            "2026-09-03": [
+                {"time": "09:30", "end": "10:00", "title": "Standup"},
+                {"time": "", "end": "", "title": "Holiday"},
+            ],
+            "2026-09-05": [{"time": "14:00", "end": "15:30", "title": "Review"}],
+        })
+
+    def test_short_and_blank_lines_are_dropped(self):
+        self.assertEqual(agenda.parse_days("\nbad\trow\n"), {})
+
+
+class FetchWindow(unittest.TestCase):
+    def done(self, code=0, stdout=""):
+        return subprocess.CompletedProcess(["gcalcli"], code, stdout, "")
+
+    def test_one_call_spans_a_week_back_and_two_weeks_ahead(self):
+        with mock.patch("zenix.agenda.subprocess.run", return_value=self.done()) as run:
+            agenda.fetch_window(date(2026, 11, 30))
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual(run.call_args.args[0][2:4], ["2026-11-23", "2026-12-15"])
+        self.assertEqual(run.call_args.kwargs["stdin"], subprocess.DEVNULL)
+
+    def test_returns_days_and_no_error(self):
+        out = f"{HEADER}\n2026-11-30\t09:30\t2026-11-30\t10:00\tStandup"
+        with mock.patch("zenix.agenda.subprocess.run", return_value=self.done(stdout=out)):
+            days, error = agenda.fetch_window(date(2026, 11, 30))
+        self.assertIsNone(error)
+        self.assertEqual(days["2026-11-30"][0]["title"], "Standup")
+
+    def test_errors_are_reported_like_fetch(self):
+        with mock.patch("zenix.agenda.subprocess.run", return_value=self.done(code=1)):
+            days, error = agenda.fetch_window(date(2026, 11, 30))
+        self.assertEqual(days, {})
+        self.assertIn("gcalcli init", error)
+
+    def test_events_on_is_todays_slice_as_events(self):
+        days = {"2026-11-30": [{"time": "09:30", "end": "10:00", "title": "Standup"}]}
+        self.assertEqual(agenda.events_on(days, date(2026, 11, 30)), [agenda.Event("09:30", "Standup")])
+        self.assertEqual(agenda.events_on(days, date(2026, 12, 1)), [])
+
+
+class CacheDays(Cache):
+    def test_days_are_written_alongside_todays_events(self):
+        days = {"2026-11-30": [{"time": "09:30", "end": "10:00", "title": "Standup"}]}
+        agenda.write_cache([agenda.Event("09:30", "Standup")], None, days)
+        payload = json.loads(self.cache.read_text())
+        self.assertEqual(payload["days"], days)
+        self.assertEqual(payload["events"], [{"time": "09:30", "title": "Standup"}])
+
+    def test_days_default_to_empty(self):
+        agenda.write_cache([], None)
+        self.assertEqual(json.loads(self.cache.read_text())["days"], {})

@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import unittest
 from argparse import Namespace
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -30,21 +31,26 @@ class AgendaCase(RepoCase):
 
 class CmdFetch(AgendaCase):
     def test_writes_the_cache_and_counts_the_events(self):
-        with mock.patch("zenix.agenda.fetch",
-                        return_value=([Event("09:30", "Standup")], None)):
+        today = date.today().isoformat()
+        days = {today: [{"time": "09:30", "end": "10:00", "title": "Standup"}],
+                "2099-01-01": [{"time": "", "end": "", "title": "Later"}]}
+        with mock.patch("zenix.agenda.fetch_window", return_value=(days, None)):
             _, cap = capture(command.cmd_fetch, self.no_apply, self.repo, self.args())
         self.assertTrue(self.cache.is_file())
-        self.assertIn("1 event(s)", cap.out)
+        self.assertIn("1 event(s) today", cap.out)
+        payload = json.loads(self.cache.read_text())
+        self.assertEqual(payload["events"], [{"time": "09:30", "title": "Standup"}])
+        self.assertEqual(payload["days"], days)
 
     def test_an_error_is_cached_so_the_bar_can_show_it(self):
-        with mock.patch("zenix.agenda.fetch", return_value=([], "gcalcli timed out")):
+        with mock.patch("zenix.agenda.fetch_window", return_value=({}, "gcalcli timed out")):
             _, cap = capture(command.cmd_fetch, self.no_apply, self.repo, self.args())
         self.assertTrue(self.cache.is_file())
         self.assertIn("gcalcli timed out", cap.err)
         self.assertIn("gcalcli timed out", self.cache.read_text())
 
     def test_dry_run_neither_fetches_nor_writes(self):
-        with mock.patch("zenix.agenda.fetch") as fetch:
+        with mock.patch("zenix.agenda.fetch_window") as fetch:
             _, cap = capture(command.cmd_fetch, self.dry, self.repo, self.args())
         fetch.assert_not_called()
         self.assertFalse(self.cache.exists())
@@ -52,7 +58,7 @@ class CmdFetch(AgendaCase):
 
     def test_no_apply_still_refreshes_the_cache(self):
         """The cache is not the running system; --no-apply is about the system."""
-        with mock.patch("zenix.agenda.fetch", return_value=([], None)):
+        with mock.patch("zenix.agenda.fetch_window", return_value=({}, None)):
             capture(command.cmd_fetch, self.no_apply, self.repo, self.args())
         self.assertTrue(self.cache.is_file())
 
@@ -68,16 +74,16 @@ class CmdShow(AgendaCase):
         self.assertIn("no agenda cached yet", cap.err)
 
     def test_lists_events_with_their_times(self):
-        with mock.patch("zenix.agenda.fetch",
-                        return_value=([Event("09:30", "Standup"),
-                                       Event("", "Holiday")], None)):
+        days = {date.today().isoformat(): [{"time": "09:30", "end": "10:00", "title": "Standup"},
+                                           {"time": "", "end": "", "title": "Holiday"}]}
+        with mock.patch("zenix.agenda.fetch_window", return_value=(days, None)):
             capture(command.cmd_fetch, self.no_apply, self.repo, self.args())
         _, cap = capture(command.cmd_show, self.no_apply, self.repo, self.args())
         self.assertIn("09:30    Standup", cap.out)
         self.assertIn("All day  Holiday", cap.out)
 
     def test_an_empty_agenda_says_no_events(self):
-        with mock.patch("zenix.agenda.fetch", return_value=([], None)):
+        with mock.patch("zenix.agenda.fetch_window", return_value=({}, None)):
             capture(command.cmd_fetch, self.no_apply, self.repo, self.args())
         _, cap = capture(command.cmd_show, self.no_apply, self.repo, self.args())
         self.assertIn("no events", cap.out)

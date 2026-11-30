@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 
 from zenix import theme as gen
+from zenix.commands import notch as notch_cmd
 from zenix.config import Config, local_path, parse_value
 from zenix.console import die, header, info, ok, paint
 from zenix.context import which
@@ -66,6 +67,8 @@ def cmd_set(ctx, repo, args) -> None:
     ok(f"{target}: {args.key} = {json.dumps(value, ensure_ascii=False)}")
     if args.key == "waybar" or args.key.startswith("waybar."):
         apply_bar(ctx, repo)
+    if args.key == "notch" or args.key.startswith("notch."):
+        notch_cmd.apply(ctx, repo)
 
 
 def apply_bar(ctx, repo) -> None:

@@ -93,7 +93,10 @@ Popups, all served by the one Quickshell process:
 | `W` | Wi-Fi |
 | `D` | Docker containers |
 | `Shift`+`H` | keybindings — every bind on this desktop, grouped |
-| click the waybar clock | calendar and today's agenda |
+| click the waybar clock (notch off) | calendar and today's agenda |
+| hover the notch | now playing, volume, battery, calendar — see [`shell/README.md`](shell/README.md#notch) |
+| `Shift`+`N` | pin the notch open |
+| right-click the waybar notch icon | notch settings (left-click turns it on/off) |
 | click the waybar cpu / memory meter | btop, on the matching preset |
 
 `SUPER`+`E` folds every tiled window on the workspace into one tabbed group —

@@ -3,6 +3,7 @@ import QtQuick.Layouts
 
 import qs.Commons
 import qs.Ui
+import qs.services
 
 // The month and today's agenda, side by side.
 //
@@ -33,9 +34,7 @@ Item {
     opened = false
   }
 
-  AgendaService {
-    id: agenda
-  }
+  readonly property var agenda: Agenda
 
   function handleKey(event) {
     switch (event.key) {

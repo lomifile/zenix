@@ -257,6 +257,10 @@ def render_nvim_palette(t: Theme) -> str:
     return "\n".join(out)
 
 
+def opaque(hex_colour: str) -> str:
+    return "#ff" + "".join(f"{c:02x}" for c in _channels(hex_colour))
+
+
 def render_shell_theme(t: Theme) -> str:
     d, w = t.desktop, t.washes
     return f"""pragma Singleton
@@ -272,6 +276,7 @@ QtObject {{
   // Surfaces. `background` is the card itself, deliberately not opaque: the
   // layer rule in hyprland.lua blurs whatever sits behind it.
   readonly property color background: "{d['card']}"
+  readonly property color surface: "{opaque(d['surface'])}"
   readonly property color elevated: "{d['elevated']}"
   readonly property color scrim: "{d['scrim']}"
 

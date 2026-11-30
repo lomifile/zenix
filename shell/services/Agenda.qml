@@ -1,3 +1,5 @@
+pragma Singleton
+
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -13,7 +15,7 @@ import qs.Commons
 //
 // The file is watched, so the popup updates itself when the timer fires while
 // it happens to be open.
-Item {
+Singleton {
   id: service
 
   readonly property string cachePath:
@@ -28,6 +30,8 @@ Item {
 
   // [{ time, title }] in the order gcalcli returned them.
   property var events: []
+
+  property var days: null
 
   // Whatever stopped the last fetch from producing an agenda: gcalcli missing,
   // OAuth not done, a timeout. Shown in place of the list, because "no events"
@@ -45,11 +49,13 @@ Item {
     try {
       var payload = JSON.parse(raw)
       events = payload.events || []
+      days = payload.days && typeof payload.days === "object" ? payload.days : null
       error = payload.error || ""
       fetchedAt = payload.fetched_at || ""
 
     } catch (e) {
       events = []
+      days = null
       error = "unreadable cache"
       fetchedAt = ""
     }

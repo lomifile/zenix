@@ -44,6 +44,7 @@ QtObject {
         { keys: "SUPER + L", label: "Lock screen" },
         { keys: "CTRL + ⇧ + F5", label: "Refresh displays" },
         { keys: "SUPER + N", label: "Night light on / off" },
+        { keys: "SUPER + ⇧ + N", label: "Notch: pin open / close" },
         { keys: "ALT + ⇧", label: "Keyboard layout us / hr" }
       ]
     },

@@ -1,9 +1,11 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Services.Notifications
 import Quickshell.Wayland
 
 import qs.Commons
+import qs.services
 
 Item {
   id: root
@@ -21,9 +23,10 @@ Item {
     opened = false
   }
 
-  NotificationService {
-    id: feed
-  }
+  readonly property var feed: NotificationFeed
+  readonly property var banners: feed.bannersSuppressed
+    ? feed.list.filter(function(n) { return n.urgency === NotificationUrgency.Critical })
+    : feed.list
 
   Variants {
     model: Quickshell.screens
@@ -40,7 +43,7 @@ Item {
         return focused.name === monitor.name
       }
 
-      readonly property bool present: root.opened && onThisScreen && feed.list.length > 0
+      readonly property bool present: root.opened && onThisScreen && root.banners.length > 0
 
       PanelWindow {
         screen: scope.modelData
@@ -71,7 +74,7 @@ Item {
           spacing: 10
 
           Repeater {
-            model: feed.list
+            model: root.banners
 
             delegate: NotificationCard {
               required property var modelData

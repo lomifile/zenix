@@ -11,6 +11,7 @@ QtObject {
   // Surfaces. `background` is the card itself, deliberately not opaque: the
   // layer rule in hyprland.lua blurs whatever sits behind it.
   readonly property color background: "#ec1e1e2e"
+  readonly property color surface: "#ff1e1e2e"
   readonly property color elevated: "#14cdd6f4"
   readonly property color scrim: "#6611111b"
 

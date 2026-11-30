@@ -1,8 +1,12 @@
+pragma Singleton
+
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
 
-Item {
+import "feed.js" as Feed
+
+Singleton {
   id: service
 
   property var arrivals: ({})
@@ -13,6 +17,59 @@ Item {
     : []
 
   readonly property int defaultTimeout: 5000
+
+  readonly property bool bannersSuppressed: ZenixConfig.notch.enabled
+    && ZenixConfig.notch.features.notifications
+    && ZenixConfig.notch.notifications.replaceBanners
+
+  signal arrived(var notification)
+
+  property var deadlines: ({})
+  property int held: -1
+
+  function schedule(notification, now) {
+    var timeout = timeoutFor(notification)
+    if (timeout <= 0) return
+    deadlines[notification.id] = Feed.deadlineFor(now, timeout, ZenixConfig.notch.notifications.peekTimeout)
+  }
+
+  function rearm() {
+    var next = Feed.nextDeadline(deadlines, held)
+    if (next === Infinity) {
+      expiryTimer.stop()
+      return
+    }
+    expiryTimer.interval = Math.max(50, next - Date.now())
+    expiryTimer.restart()
+  }
+
+  function sweep() {
+    var ids = Feed.expiredIds(deadlines, Date.now(), held)
+    for (var i = 0; i < ids.length; i++) {
+      delete deadlines[ids[i]]
+      for (var j = 0; j < list.length; j++)
+        if (list[j].id === ids[i]) list[j].expire()
+    }
+    rearm()
+  }
+
+  onHeldChanged: rearm()
+
+  onBannersSuppressedChanged: {
+    if (bannersSuppressed) {
+      var now = Date.now()
+      for (var i = 0; i < list.length; i++)
+        if (deadlines[list[i].id] === undefined) schedule(list[i], now)
+    } else {
+      deadlines = ({})
+    }
+    rearm()
+  }
+
+  Timer {
+    id: expiryTimer
+    onTriggered: service.sweep()
+  }
 
   function timeoutFor(notification) {
     if (notification.urgency === NotificationUrgency.Critical) return 0
@@ -95,6 +152,11 @@ Item {
       notification.tracked = true
       service.arrivals[notification.id] = Date.now()
       service.clock += 1
+      if (service.bannersSuppressed) {
+        service.schedule(notification, Date.now())
+        service.rearm()
+      }
+      service.arrived(notification)
     }
   }
 
