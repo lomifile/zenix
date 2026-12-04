@@ -152,16 +152,16 @@ class ApplyDesktop(WallpaperCase):
     def running(self, signature="sig_1"):
         return mock.patch.object(wallpaper, "live_hypr_instance", return_value=signature)
 
-    def test_hyprctl_is_asked_to_load_the_image_when_present(self):
+    def test_hyprpaper_is_restarted_so_old_images_are_freed(self):
         with mock.patch.object(wallpaper, "which", return_value=True), self.running():
             ctx = mock.Mock(dry_run=False, apply=True)
             ctx.run.return_value = 0
             capture(wallpaper.apply_desktop, ctx, self.repo, "desk.png")
-        live = self.home / "Pictures" / "wallpaper" / "desk.png"
-        ctx.run.assert_called_once_with(
-            ["hyprctl", "hyprpaper", "wallpaper", f",{live}"],
-            env={"HYPRLAND_INSTANCE_SIGNATURE": "sig_1"},
-        )
+        env = {"HYPRLAND_INSTANCE_SIGNATURE": "sig_1"}
+        self.assertEqual(ctx.run.call_args_list, [
+            mock.call(["pkill", "-x", "hyprpaper"]),
+            mock.call(["hyprctl", "dispatch", 'hl.dsp.exec_cmd("hyprpaper")'], env=env),
+        ])
 
     def test_the_live_signature_overrides_a_stale_inherited_one(self):
         with mock.patch.object(wallpaper, "which", return_value=True), self.running("fresh"):
@@ -182,7 +182,7 @@ class ApplyDesktop(WallpaperCase):
     def test_a_failing_hyprctl_is_reported_as_landing_next_login(self):
         with mock.patch.object(wallpaper, "which", return_value=True), self.running():
             ctx = mock.Mock(dry_run=False, apply=True)
-            ctx.run.return_value = 1
+            ctx.run.side_effect = [0, 1]
             _, cap = capture(wallpaper.apply_desktop, ctx, self.repo, "desk.png")
         self.assertIn("next login", cap.all)
 
@@ -314,3 +314,56 @@ class CmdSet(WallpaperCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CoverSize(unittest.TestCase):
+    def test_an_image_already_small_enough_is_left_alone(self):
+        self.assertIsNone(wallpaper.cover_size(3840, 2160))
+        self.assertIsNone(wallpaper.cover_size(5120, 2880))
+
+    def test_a_huge_image_shrinks_to_just_cover_the_box(self):
+        self.assertEqual(wallpaper.cover_size(15360, 8640), (5120, 2880))
+
+    def test_a_square_image_keeps_covering_the_width(self):
+        self.assertEqual(wallpaper.cover_size(6016, 6016), (5120, 5120))
+
+    def test_a_tall_image_keeps_covering_the_height(self):
+        self.assertIsNone(wallpaper.cover_size(4000, 12000))
+        self.assertEqual(wallpaper.cover_size(6000, 12000), (5120, 10240))
+
+
+class LiveCopy(WallpaperCase):
+    def test_an_oversized_image_is_written_scaled(self):
+        src = self.repo.wallpaper_dir / "desk.png"
+        dest = self.home / "Pictures" / "wallpaper" / "desk.png"
+        with mock.patch.object(wallpaper, "which", return_value=True), \
+             mock.patch.object(wallpaper, "image_size", return_value=(15360, 8640)), \
+             mock.patch.object(wallpaper.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            capture(wallpaper.write_live_copy, src, dest)
+        self.assertEqual(run.call_args.args[0], ["magick", str(src), "-resize", "5120x2880!", str(dest)])
+
+    def test_a_small_image_is_copied_as_is(self):
+        src = self.repo.wallpaper_dir / "desk.png"
+        dest = self.home / "Pictures" / "wallpaper" / "desk.png"
+        with mock.patch.object(wallpaper, "which", return_value=True), \
+             mock.patch.object(wallpaper, "image_size", return_value=(1920, 1080)):
+            capture(wallpaper.write_live_copy, src, dest)
+        self.assertEqual(dest.read_bytes(), src.read_bytes())
+
+    def test_without_imagemagick_the_image_is_copied(self):
+        src = self.repo.wallpaper_dir / "desk.png"
+        dest = self.home / "Pictures" / "wallpaper" / "desk.png"
+        with mock.patch.object(wallpaper, "which", return_value=False):
+            capture(wallpaper.write_live_copy, src, dest)
+        self.assertEqual(dest.read_bytes(), src.read_bytes())
+
+    def test_a_failed_resize_falls_back_to_a_copy(self):
+        src = self.repo.wallpaper_dir / "desk.png"
+        dest = self.home / "Pictures" / "wallpaper" / "desk.png"
+        with mock.patch.object(wallpaper, "which", return_value=True), \
+             mock.patch.object(wallpaper, "image_size", return_value=(15360, 8640)), \
+             mock.patch.object(wallpaper.subprocess, "run") as run:
+            run.return_value.returncode = 1
+            capture(wallpaper.write_live_copy, src, dest)
+        self.assertEqual(dest.read_bytes(), src.read_bytes())

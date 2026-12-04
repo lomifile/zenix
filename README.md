@@ -218,6 +218,31 @@ one, so clicking a meter twice does not stack terminals.
 
 ---
 
+## Memory
+
+The setup tries not to sit on RAM it does not need:
+
+- **zram first, disk second.** `systemd/zram-generator.conf` makes a zstd
+  zram device of half the RAM at swap priority 100, ahead of the disk
+  partition, which stays for hibernation (`resume=`). With swap that cheap,
+  `systemd/sysctl.d/99-zenix-memory.conf` sets `vm.swappiness = 180` and
+  `page-cluster = 0`, the values Fedora and Pop!_OS use for zram.
+- **earlyoom, not systemd-oomd.** Hyprland starts every app inside the login
+  session's one cgroup, and systemd-oomd kills whole cgroups, which here means
+  the whole session. earlyoom kills a single process instead: Brave renderers
+  and node first, never Hyprland, the shell, waybar or SDDM
+  (`systemd/earlyoom`). It acts at 5% free RAM and swap and sends a
+  notification naming what it killed.
+- **Wallpapers are scaled once.** `zenix wallpaper set` writes the live copy
+  just big enough to cover 5120×2880, so a 15K image costs ~60 MB decoded, not
+  half a gigabyte, and it restarts hyprpaper rather than hot-swapping: 0.8
+  cannot unload, so every wallpaper set in a session used to stay in memory.
+- **Rare popups unload.** Help, power, containers and calendar have
+  `keepLoaded: false`; the popups opened many times a day stay resident.
+
+`scripts/setup-memory.sh` installs and applies the system part; `install.sh`
+runs it on a fresh machine.
+
 ## How installing works
 
 Three mechanisms, chosen per file for a reason.

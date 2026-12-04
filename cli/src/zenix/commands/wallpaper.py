@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 from zenix.config import Config
@@ -12,6 +13,7 @@ from zenix.context import live_hypr_instance, which
 from zenix.repo import GREETER_SUFFIXES, IMAGE_SUFFIXES
 
 SDDM_THEME_DIR = Path("/usr/share/sddm/themes/zenix")
+COVER_BOX = (5120, 2880)
 
 DESKTOP_KEY = "wallpaper.desktop"
 GREETER_KEY = "wallpaper.greeter"
@@ -101,14 +103,44 @@ def import_into_repo(ctx, repo, src: Path) -> str:
     return src.name
 
 
+def cover_size(width: int, height: int, box: tuple[int, int] = COVER_BOX) -> tuple[int, int] | None:
+    scale = max(box[0] / width, box[1] / height)
+    if scale >= 1:
+        return None
+    return round(width * scale), round(height * scale)
+
+
+def image_size(path: Path) -> tuple[int, int] | None:
+    try:
+        out = subprocess.run(["magick", "identify", "-format", "%w %h", f"{path}[0]"],
+                             capture_output=True, text=True, timeout=30)
+        width, height = out.stdout.split()
+        return int(width), int(height)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def write_live_copy(src: Path, dest: Path) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    size = image_size(src) if which("magick") else None
+    target = cover_size(*size) if size else None
+    if target:
+        result = subprocess.run(["magick", str(src), "-resize", f"{target[0]}x{target[1]}!", str(dest)],
+                                capture_output=True, text=True)
+        if result.returncode == 0:
+            ok(f"scaled {src.name} from {size[0]}x{size[1]} to {target[0]}x{target[1]} for the desktop")
+            return
+        warn(f"could not scale {src.name}; using it full size")
+    shutil.copy2(src, dest)
+
+
 def apply_desktop(ctx, repo, name: str) -> None:
     live = Path.home() / "Pictures" / "wallpaper" / name
 
     if not ctx.dry_run:
         source = repo.wallpaper_dir / name
         if source.is_file() and not live.exists():
-            live.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, live)
+            write_live_copy(source, live)
 
     conf = Path.home() / ".config" / "hypr" / "hyprpaper.conf"
     ctx.write(
@@ -127,24 +159,14 @@ def apply_desktop(ctx, repo, name: str) -> None:
         info("hyprland is not running; the change lands at next login")
         return
 
-    # hyprpaper 0.8's IPC accepts only `wallpaper` and `listactive`; `preload`,
-    # `unload` and `reload` all come back as "invalid hyprpaper request". 0.8
-    # dropped `preload` from the config grammar too: wallpapers are a special
-    # category keyed on monitor, and the old `preload =` / `wallpaper = ,path`
-    # pair is silently ignored.
-    #
-    # `wallpaper` loads the image itself, so one call is the whole job. The
-    # signature goes in explicitly because the inherited one may name a dead
-    # session; see live_hypr_instance.
-    failed = ctx.run(
-        ["hyprctl", "hyprpaper", "wallpaper", f",{live}"],
-        env={"HYPRLAND_INSTANCE_SIGNATURE": signature} if signature else None,
-    ) != 0
+    env = {"HYPRLAND_INSTANCE_SIGNATURE": signature} if signature else None
+    ctx.run(["pkill", "-x", "hyprpaper"])
+    failed = ctx.run(["hyprctl", "dispatch", 'hl.dsp.exec_cmd("hyprpaper")'], env=env) != 0
 
     if failed:
         info("hyprpaper did not take the change; it lands at next login")
     else:
-        ok("hyprpaper reloaded")
+        ok("hyprpaper restarted")
 
 
 def apply_greeter(ctx, src: Path) -> None:

@@ -1,0 +1,1 @@
+EARLYOOM_ARGS="-m 5 -s 5 -r 3600 -n --prefer '^(brave|chrome|chromium|electron|node|next-server|tsc)$' --avoid '^(Hyprland|qs|waybar|sddm|Xwayland|systemd|systemd-.*|dbus-.*|pipewire.*|wireplumber|hyprpaper|hypridle|hyprlock|sshd)$'"

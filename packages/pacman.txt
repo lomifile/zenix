@@ -257,6 +257,8 @@ libreoffice-still
 spotify-launcher
 
 # --- misc system ---
+zram-generator
+earlyoom
 cronie
 glibc-locales
 btop

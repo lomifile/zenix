@@ -1150,6 +1150,15 @@ enable_services() {
 
   install_logind_conf
   install_udev_rules
+  install_memory_tuning
+}
+
+install_memory_tuning() {
+  if run "$REPO/scripts/setup-memory.sh"; then
+    ok "memory: zram swap ahead of disk, earlyoom guarding the session"
+  else
+    FAILED+=("memory tuning (scripts/setup-memory.sh)")
+  fi
 }
 
 install_udev_rules() {
