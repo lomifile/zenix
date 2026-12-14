@@ -17,13 +17,15 @@ ComboBox {
     property color washHover: "#24ffffff"
     property color washBorder: "#1fffffff"
     property string fontFamily: "Inter"
+    property int radius: -1
+    property color onAccent: fg
 
     implicitHeight: 30
     font.family: control.fontFamily
     font.pixelSize: 13
 
     background: Rectangle {
-        radius: 7
+        radius: control.radius < 0 ? 7 : control.radius
         color: control.hovered ? control.washHover : control.washSoft
         border.width: 1
         border.color: control.washHover
@@ -55,7 +57,7 @@ ComboBox {
         padding: 4
 
         background: Rectangle {
-            radius: 8
+            radius: control.radius < 0 ? 8 : control.radius
             color: control.popupColor
             border.width: 1
             border.color: control.washBorder
@@ -80,14 +82,14 @@ ComboBox {
         highlighted: control.highlightedIndex === item.index
 
         background: Rectangle {
-            radius: 6
+            radius: control.radius < 0 ? 6 : control.radius
             color: item.highlighted ? control.accent : "transparent"
         }
 
         contentItem: Text {
             leftPadding: 8
             text: item.model[control.textRole]
-            color: control.fg
+            color: item.highlighted ? control.onAccent : control.fg
             font: control.font
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight

@@ -38,19 +38,22 @@ Rectangle {
 
       Text {
         Layout.fillWidth: true
-        text: root.label
+        text: Style.hud ? root.label.toUpperCase() : root.label
         color: Theme.muted
-        font.family: Style.font.family
+        font.family: Style.hud ? Style.font.mono : Style.font.family
         font.pixelSize: Style.font.small
-        font.weight: Font.DemiBold
+        font.weight: Style.hud ? Font.Normal : Font.DemiBold
+        font.letterSpacing: Style.hud ? 0.9 : 0
       }
 
       Text {
         text: root.value
         color: Theme.foreground
-        font.family: Style.font.family
-        font.pixelSize: Style.font.title + 2
+        font.family: Style.hud ? Style.font.display : Style.font.family
+        font.variableAxes: Style.hud ? ({ "wdth": Style.font.displayStretch }) : ({})
+        font.pixelSize: Style.hud ? 30 : Style.font.title + 2
         font.weight: Font.DemiBold
+        font.letterSpacing: Style.hud ? -0.6 : 0
       }
     }
 

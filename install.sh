@@ -421,6 +421,8 @@ link_dotfiles() {
   link "$REPO/waybar/scripts" "$CONFIG/waybar/scripts"
   link "$REPO/wofi/config" "$CONFIG/wofi/config"
   link "$REPO/wofi/style.css" "$CONFIG/wofi/style.css"
+  link "$REPO/gtk/zenix.css" "$CONFIG/gtk-3.0/zenix.css"
+  import_gtk_overrides
 
   # ghostty 1.2+ reads config.ghostty; `theme =` names a file under themes/.
   # The directory is linked rather than one theme inside it, so every theme in
@@ -454,6 +456,7 @@ link_dotfiles() {
   # load a second, stale copy on top of this one.
   retire "$HOME/.tmux.conf" "moved to $CONFIG/tmux/tmux.conf"
   link "$REPO/tmux/tmux.conf" "$CONFIG/tmux/tmux.conf"
+  link "$REPO/tmux/zenix-cells.sh" "$CONFIG/tmux/zenix-cells.sh"
 
   # lazygit rewrites this file wholesale whenever a setting changes in-app, so
   # it is linked rather than generated: edits land in the repo by construction.
@@ -619,6 +622,37 @@ install_wallpaper() {
 
 # ------------------------------------------------------------------ shell ----
 
+import_gtk_overrides() {
+  local css="$CONFIG/gtk-3.0/gtk.css"
+  if [[ -f "$css" ]] && grep -qF "@import 'zenix.css';" "$css"; then
+    skip "gtk.css already imports zenix.css"
+    return
+  fi
+  if ((DRY_RUN)); then
+    printf '    %s$ append @import to %s%s\n' "$DIM" "$css" "$N"
+    return
+  fi
+  mkdir -p "$(dirname "$css")"
+  [[ -s "$css" && -n "$(tail -c1 "$css")" ]] && printf '\n' >> "$css"
+  printf "@import 'zenix.css';\n" >> "$css"
+  ok "${css/#$HOME/\~} imports zenix.css"
+}
+
+install_fonts() {
+  step "fonts"
+  local src="$REPO/assets/fonts"
+  [[ -d "$src" ]] || {
+    skip "no assets/fonts directory"
+    return
+  }
+  link "$src" "$HOME/.local/share/fonts/zenix"
+  run sudo install -d -m 755 /usr/local/share/fonts/zenix
+  run sudo install -m 644 "$src"/*.ttf /usr/local/share/fonts/zenix/
+  ok "/usr/local/share/fonts/zenix (for the greeter)"
+  run fc-cache -f >/dev/null
+  ok "font cache refreshed"
+}
+
 setup_shell() {
   step "Setting up the shell"
 
@@ -678,11 +712,25 @@ set_grub_default() {
   ok "/etc/default/grub: ${key}=${value}"
 }
 
+grub_layout_dir() {
+  local name layout
+  name="$(zenix_config theme xcode-zenix)"
+  layout="$(python3 -c 'import json,sys
+try: print(json.load(open(sys.argv[1])).get("style",{}).get("grub",{}).get("layout","startup"))
+except (OSError, ValueError): print("startup")' "$REPO/themes/$name.json" 2>/dev/null || echo startup)"
+  case "$layout" in
+    framed) echo "$REPO/grub/theme-bw" ;;
+    *) echo "$REPO/grub/theme" ;;
+  esac
+}
+
 install_grub_theme() {
   step "Installing the GRUB theme"
 
-  if [[ ! -d "$REPO/grub/theme" ]]; then
-    skip "no grub/theme directory"
+  local src
+  src="$(grub_layout_dir)"
+  if [[ ! -d "$src" ]]; then
+    skip "no ${src#$REPO/} directory"
     return
   fi
   if [[ ! -d /boot/grub ]]; then
@@ -696,15 +744,15 @@ install_grub_theme() {
   # install(1) cannot copy a directory, so the entry icons in theme/icons are
   # walked separately -- globbing theme/* alone silently skipped them.
   local f
-  for f in "$REPO"/grub/theme/*; do
+  for f in "$src"/*; do
     [[ -f "$f" ]] || continue
     run sudo install -m 644 "$f" "$dest/$(basename "$f")"
   done
-  for f in "$REPO"/grub/theme/icons/*; do
+  for f in "$src"/icons/*; do
     [[ -f "$f" ]] || continue
     run sudo install -m 644 "$f" "$dest/icons/$(basename "$f")"
   done
-  ok "theme copied to $dest"
+  ok "theme copied to $dest (${src#$REPO/})"
 
   run sudo cp -n /etc/default/grub /etc/default/grub.zenix-backup
 
@@ -1273,9 +1321,15 @@ main() {
     skip "AUR skipped"
   fi
 
-  if ((DO_DOTFILES)); then link_dotfiles; else skip "dotfiles skipped"; fi
+  if ((DO_DOTFILES)); then
+    link_dotfiles
+    install_fonts
+  else skip "dotfiles skipped"; fi
   if ((DO_SHELL)); then setup_shell; else skip "shell setup skipped"; fi
-  if ((DO_SDDM)); then install_sddm_theme; else skip "sddm theme skipped"; fi
+  if ((DO_SDDM)); then
+    ((DO_DOTFILES)) || install_fonts
+    install_sddm_theme
+  else skip "sddm theme skipped"; fi
   if ((DO_TOOLS)); then install_user_tools; else skip "user tooling skipped"; fi
   if ((DO_WEBAPPS)); then
     install_webapps

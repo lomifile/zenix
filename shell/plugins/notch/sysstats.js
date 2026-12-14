@@ -96,3 +96,11 @@ function batteryGlyph(percent, charging) {
   if (percent < 10) return BATTERY_LEVELS[0]
   return BATTERY_LEVELS[Math.min(10, Math.round(percent / 10))]
 }
+
+function isoWeek(date) {
+  var d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
+  var day = d.getUTCDay() || 7
+  d.setUTCDate(d.getUTCDate() + 4 - day)
+  var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1))
+  return Math.ceil(((d - yearStart) / 86400000 + 1) / 7)
+}

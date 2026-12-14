@@ -160,6 +160,7 @@ ttf-nerd-fonts-symbols-mono
 otf-font-awesome
 woff2-font-awesome
 inter-font
+ttf-martian-mono-nerd
 adobe-source-sans-fonts
 noto-fonts
 noto-fonts-cjk

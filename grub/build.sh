@@ -12,6 +12,21 @@ cd "$(dirname "$(readlink -f "$0")")"
 OUT=theme
 INTER=/usr/share/fonts/inter/InterVariable.ttf
 
+if [[ "${1:-}" == "bw" ]]; then
+  OUT=theme-bw
+  MONO=/usr/share/fonts/TTF/MartianMonoNerdFontMono-CondensedRegular.ttf
+  [[ -f "$MONO" ]] || { echo "$MONO missing (pacman -S ttf-martian-mono-nerd)" >&2; exit 1; }
+  WALL=$(python3 -c 'import json,sys; c=json.load(open(sys.argv[1])); print(c["wallpaper"]["greeter"])' ../zenix.json)
+  mkdir -p "$OUT"
+  echo "==> fonts"
+  grub-mkfont -s 16 -n "Martian" -o "$OUT/martian-16.pf2" "$MONO"
+  grub-mkfont -s 12 -n "Martian" -o "$OUT/martian-12.pf2" "$MONO"
+  echo "==> images"
+  python3 mkassets.py "$OUT" --layout=framed --wallpaper="../assets/wallpaper/$WALL"
+  ls -la "$OUT"
+  exit 0
+fi
+
 command -v grub-mkfont >/dev/null || { echo "grub-mkfont missing (pacman -S grub)" >&2; exit 1; }
 python3 -c 'import PIL' 2>/dev/null || { echo "python-pillow missing" >&2; exit 1; }
 [[ -f "$INTER" ]] || { echo "$INTER missing (pacman -S inter-font)" >&2; exit 1; }

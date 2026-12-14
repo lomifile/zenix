@@ -61,10 +61,11 @@ Item {
             ? Qt.locale().standaloneMonthName(root.selected.month, Locale.ShortFormat)
             : ""
           color: Theme.foreground
-          font.family: Style.font.family
-          font.pixelSize: Style.font.title + 2
+          font.family: Style.hud ? Style.font.display : Style.font.family
+          font.variableAxes: Style.hud ? ({ "wdth": Style.font.displayStretch }) : ({})
+          font.pixelSize: Style.hud ? 26 : Style.font.title + 2
           font.weight: Font.DemiBold
-          font.capitalization: Font.Capitalize
+          font.capitalization: Style.hud ? Font.AllUppercase : Font.Capitalize
 
           TapHandler { onTapped: root.reset() }
         }
@@ -72,9 +73,10 @@ Item {
         Text {
           text: root.selected ? root.selected.year : ""
           color: Theme.muted
-          font.family: Style.font.family
-          font.pixelSize: Style.font.title
-          font.weight: Font.Light
+          font.family: Style.hud ? Style.font.accent : Style.font.family
+          font.italic: Style.hud && Style.font.accentItalic
+          font.pixelSize: Style.hud ? Style.font.title + 2 : Style.font.title
+          font.weight: Style.hud ? Font.Normal : Font.Light
         }
       }
 
@@ -122,7 +124,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: 3
             height: parent.height - 10
-            radius: 1.5
+            radius: Style.radius > 0 ? 1.5 : 0
             color: row.allDay ? Theme.green : Theme.accent
           }
 
@@ -198,16 +200,18 @@ Item {
           anchors.horizontalCenter: parent.horizontalCenter
           text: root.selectedIsToday ? "No events today" : "No events"
           color: Theme.foreground
-          font.family: Style.font.family
-          font.pixelSize: Style.font.body
+          font.family: Style.hud ? Style.font.display : Style.font.family
+          font.variableAxes: Style.hud ? ({ "wdth": Style.font.displayStretch }) : ({})
+          font.pixelSize: Style.hud ? 20 : Style.font.body
         }
 
         Text {
           anchors.horizontalCenter: parent.horizontalCenter
           text: "Enjoy your free time!"
           color: Theme.faint
-          font.family: Style.font.family
-          font.pixelSize: Style.font.small
+          font.family: Style.hud ? Style.font.accent : Style.font.family
+          font.italic: Style.hud && Style.font.accentItalic
+          font.pixelSize: Style.hud ? Style.font.body + 2 : Style.font.small
         }
       }
 
@@ -231,7 +235,7 @@ Item {
           text: Agenda.error
           wrapMode: Text.Wrap
           color: Theme.muted
-          font.family: Style.font.family
+          font.family: Style.hud ? Style.font.mono : Style.font.family
           font.pixelSize: Style.font.small
         }
       }

@@ -1,0 +1,11 @@
+--border=sharp
+--preview-window=border-sharp
+--separator=─
+--scrollbar=▐
+--pointer=▌
+--marker=■
+--prompt='› '
+--info=inline-right
+--color=fg+:#131315,bg+:#e6e2d9,hl+:#131315,pointer:#131315,marker:#131315
+--color=border:#2b2b30,separator:#2b2b30,scrollbar:#5a5a5e,preview-border:#2b2b30
+--color=prompt:#e6e2d9,info:#5a5a5e,label:#8e8c88

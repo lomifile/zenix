@@ -1,0 +1,281 @@
+{
+  "meta": {
+    "name": "zenix-bw",
+    "label": "zenix · black & white",
+    "background": "dark",
+    "_comment": "Monochrome liquid glass with square corners. Typography from watched.earth: Instrument Sans (condensed), Instrument Serif italic, Martian Mono. The desktop is greyscale; the editor and terminal carry a low-chroma pastel set led by ice blue."
+  },
+  "editor": {
+    "bg": "#131315",
+    "bg_line": "#18181b",
+    "bg_panel": "#1f1f23",
+    "bg_sel": "#2b2b30",
+    "bg_float": "#18181b",
+    "bg_chrome": "#0c0c0e",
+    "bg_tab": "#151518",
+    "chrome_line": "#1f1f23",
+    "fg": "#d6d3cc",
+    "fg_dim": "#a3a09a",
+    "comment": "#8e8c88",
+    "gutter": "#5a5a5e",
+    "pink": "#a7bfc9",
+    "salmon": "#d2acaa",
+    "sand": "#d4c6a5",
+    "orange": "#d3b89f",
+    "teal": "#a9c2bb",
+    "mint": "#bdd0c6",
+    "cyan": "#a7bfc9",
+    "steel": "#93aab3",
+    "lilac": "#bfb4cf",
+    "purple": "#a99cbd",
+    "select_blue": "#2b2b30",
+    "highlight_yellow": "#e6e2d9",
+    "diff_add": "#1c241f",
+    "diff_delete": "#291e1f",
+    "diff_text": "#2b281f",
+    "indent_marker": "#1f1f23",
+    "backdrop": "#0c0c0e",
+    "red": "#d2acaa",
+    "green": "#b3c2a8",
+    "yellow": "#d4c6a5",
+    "blue": "#a7bfc9"
+  },
+  "terminal": {
+    "_comment": "Low-chroma pastels over near-black, so syntax and ls colours read without breaking the monochrome desktop.",
+    "palette": [
+      "#1f1f23",
+      "#d2acaa",
+      "#b3c2a8",
+      "#d4c6a5",
+      "#a7bfc9",
+      "#bfb4cf",
+      "#a9c2bb",
+      "#d6d3cc",
+      "#5a5a5e",
+      "#e0bfbd",
+      "#c6d4bc",
+      "#e6dbbd",
+      "#c0d3db",
+      "#d4cae2",
+      "#c0d5cf",
+      "#ece9e1"
+    ],
+    "background": "#131315",
+    "foreground": "#d6d3cc",
+    "cursor": "#e6e2d9",
+    "cursor_text": "#131315",
+    "selection_bg": "#e6e2d9",
+    "selection_fg": "#131315"
+  },
+  "desktop": {
+    "surface": "#0c0c0e",
+    "card": "#6b131315",
+    "elevated": "#17ece9e1",
+    "separator": "#1aece9e1",
+    "border": "#38ece9e1",
+    "scrim": "#990c0c0e",
+    "foreground": "#e6e2d9",
+    "muted": "#a3a09a",
+    "faint": "#6c6a67",
+    "grey": "#8e8c88",
+    "accent": "#e6e2d9",
+    "on_accent": "#131315",
+    "selection": "#33e6e2d9",
+    "status_good": "#e6e2d9",
+    "status_warn": "#bdbab3",
+    "status_alert": "#cfccc4",
+    "status_bad": "#ece9e1"
+  },
+  "washes": {
+    "_comment": "White over whatever is behind, by weight.",
+    "faint": "#0dece9e1",
+    "dim": "#12ece9e1",
+    "soft": "#14ece9e1",
+    "base": "#1aece9e1",
+    "border": "#1fece9e1",
+    "hover": "#24ece9e1",
+    "strong": "#29ece9e1",
+    "bold": "#38ece9e1"
+  },
+  "css": {
+    "_comment": "Decimal rgba() for GTK, as the stylesheets spell them.",
+    "pill_bg": "rgba(19, 19, 21, 0.42)",
+    "pill_border": "rgba(236, 233, 225, 0.16)",
+    "hover": "rgba(236, 233, 225, 0.12)",
+    "tooltip_bg": "rgba(19, 19, 21, 0.96)",
+    "tooltip_border": "rgba(236, 233, 225, 0.55)",
+    "wofi_bg": "rgba(12, 12, 14, 1.0)",
+    "wofi_border": "rgba(236, 233, 225, 0.22)",
+    "wofi_hairline": "rgba(236, 233, 225, 0.22)",
+    "wofi_selected": "rgba(230, 226, 217, 1.0)",
+    "wofi_fg": "#e6e2d9",
+    "wofi_text": "rgba(189, 186, 179, 1.0)",
+    "wofi_placeholder": "rgba(142, 140, 136, 1.0)"
+  },
+  "hypr": {
+    "_comment": "Square white rims; the active edge is nearly solid.",
+    "border_active_1": "rgba(ece9e18c)",
+    "border_active_2": "rgba(ece9e18c)",
+    "border_inactive": "rgba(ece9e138)",
+    "group_border_active": "rgba(e6e2d9ff)",
+    "group_border_inactive": "rgba(ece9e138)",
+    "shadow": "0x66000000"
+  },
+  "hyprlock": {
+    "_comment": "Decimal rgba() for the background fallback, packed hex elsewhere; the placeholder doubles its # for hyprlang.",
+    "bg": "rgba(19, 19, 21, 1.0)",
+    "outer": "rgba(ece9e18c)",
+    "inner": "rgba(13131573)",
+    "font": "rgba(e6e2d9ff)",
+    "placeholder": "##8e8c88",
+    "clock": "rgba(0c0c0e00)",
+    "date": "rgba(0c0c0e00)"
+  },
+  "sddm": {
+    "_comment": "Keys read by Main.qml through SDDM's config object.",
+    "backgroundColor": "#131315",
+    "textColor": "#e6e2d9",
+    "dimTextColor": "#8e8c88",
+    "accentColor": "#e6e2d9",
+    "errorColor": "#ece9e1",
+    "popupColor": "#18181b"
+  },
+  "waybar": {
+    "_comment": "Pango markup colours for the calendar and agenda.",
+    "cal_fg": "#e6e2d9",
+    "cal_dim": "#8e8c88",
+    "cal_today": "#ece9e1",
+    "agenda_dim": "#8e8c88",
+    "agenda_alert": "#ece9e1"
+  },
+  "btop_ramps": {
+    "_comment": "Pastel ramps from a dark tint up to the editor palette: sage free/download, ice cached/upload, mist available, sand-to-rose used, lilac processes.",
+    "green": [
+      "#2e3a28",
+      "#7d9070",
+      "#b3c2a8"
+    ],
+    "accent": [
+      "#283a42",
+      "#6f8f9b",
+      "#a7bfc9"
+    ],
+    "steel": [
+      "#26363a",
+      "#6e8f88",
+      "#a9c2bb"
+    ],
+    "used": [
+      "#3e3624",
+      "#d4c6a5",
+      "#d2acaa"
+    ],
+    "process": [
+      "#3a3346",
+      "#8a7ca0",
+      "#bfb4cf"
+    ]
+  },
+  "grub": {
+    "desktop": "#131315",
+    "message": "#e6e2d9",
+    "item": "#8e8c88",
+    "item_selected": "#131315",
+    "bar_bg": "#26262a",
+    "bar_fg": "#e6e2d9"
+  },
+  "apps": {
+    "_comment": "Theme names, not colours.",
+    "gtk_theme": "Adwaita-dark",
+    "gtk_env": "Adwaita:dark",
+    "icon_theme": "Papirus-Dark",
+    "papirus_folders": "grey",
+    "qt_scheme": "/usr/share/qt6ct/colors/darker.conf"
+  },
+  "style": {
+    "fonts": {
+      "ui": "Instrument Sans",
+      "ui_fallback": "Inter",
+      "display": "Instrument Sans",
+      "display_stretch": 75,
+      "accent": "Instrument Serif",
+      "accent_italic": true,
+      "mono": "MartianMono Nerd Font Mono",
+      "mono_fallback": "JetBrainsMono Nerd Font"
+    },
+    "radius": {
+      "window": 0,
+      "panel": 0,
+      "row": 0
+    },
+    "border": {
+      "window": 1
+    },
+    "blur": {
+      "size": 10,
+      "passes": 3,
+      "vibrancy": 0
+    },
+    "sddm": {
+      "layout": "panel"
+    },
+    "grub": {
+      "layout": "framed"
+    },
+    "hyprlock": {
+      "rounding": 0,
+      "outline": 1,
+      "field_size": "560, 72",
+      "field_position": "0, -308",
+      "brightness": 0.42,
+      "vibrancy": 0,
+      "blur_passes": 2,
+      "dots_rounding": 0,
+      "field_font": "MartianMono Nerd Font Mono",
+      "check_color": "rgba(e6e2d9ff)",
+      "fail_color": "rgba(ece9e1ff)"
+    },
+    "shell": {
+      "hud": true
+    },
+    "waybar": {
+      "clock_format": "<span font_family='Instrument Sans' stretch='condensed' weight='600' size='13pt' letter_spacing='-200'>{0:%H:%M}</span>   <span font_family='Instrument Serif' style='italic' weight='400' size='12pt' letter_spacing='0'>{0:%B %d}</span>"
+    },
+    "btop": {
+      "cpu": [
+        "#b3c2a8",
+        "#d4c6a5",
+        "#d2acaa"
+      ],
+      "temp": [
+        "#a7bfc9",
+        "#d4c6a5",
+        "#d2acaa"
+      ]
+    },
+    "lazygit": {
+      "gui": {
+        "border": "single",
+        "showRandomTip": false,
+        "showCommandLog": false,
+        "showPanelJumps": false,
+        "nerdFontsVersion": "3",
+        "animateExplosion": false
+      },
+      "theme": {
+        "activeBorderColor": "#e6e2d9",
+        "inactiveBorderColor": "#2b2b30",
+        "searchingActiveBorderColor": "#a7bfc9",
+        "optionsTextColor": "#8e8c88"
+      }
+    },
+    "wofi": {
+      "location": "center",
+      "width": 720,
+      "height": 264,
+      "columns": 2,
+      "image_size": 32,
+      "line_wrap": "word"
+    }
+  }
+}

@@ -22,8 +22,8 @@ Item {
     property int size: 20
     width: size
     height: size
-    radius: size / 4
-    color: Theme.elevated
+    radius: Style.radius > 0 ? size / 4 : 0
+    color: root.icon.length > 0 ? "transparent" : Theme.elevated
 
     Image {
       anchors.fill: parent
@@ -64,7 +64,7 @@ Item {
     spacing: Style.gap
 
     AppIcon {
-      size: 20
+      size: Style.hud ? 22 : 20
     }
 
     Text {
@@ -72,9 +72,10 @@ Item {
       text: root.summary.length > 0 ? root.summary : root.app
       elide: Text.ElideRight
       color: Theme.foreground
-      font.family: Style.font.family
-      font.pixelSize: Style.font.body
-      font.weight: Font.Medium
+      font.family: Style.hud ? Style.font.display : Style.font.family
+      font.variableAxes: Style.hud ? ({ "wdth": Style.font.displayStretch }) : ({})
+      font.pixelSize: Style.hud ? Style.font.title : Style.font.body
+      font.weight: Style.hud ? Font.DemiBold : Font.Medium
     }
   }
 
@@ -95,11 +96,12 @@ Item {
 
       Text {
         Layout.fillWidth: true
-        text: root.app
+        text: Style.hud ? root.app.toUpperCase() : root.app
         elide: Text.ElideRight
         color: Theme.muted
-        font.family: Style.font.family
+        font.family: Style.hud ? Style.font.mono : Style.font.family
         font.pixelSize: Style.font.small
+        font.letterSpacing: Style.hud ? 0.9 : 0
       }
 
       Text {
@@ -107,8 +109,9 @@ Item {
         text: root.summary
         elide: Text.ElideRight
         color: Theme.foreground
-        font.family: Style.font.family
-        font.pixelSize: Style.font.title
+        font.family: Style.hud ? Style.font.display : Style.font.family
+        font.variableAxes: Style.hud ? ({ "wdth": Style.font.displayStretch }) : ({})
+        font.pixelSize: Style.hud ? Style.font.title + 7 : Style.font.title
         font.weight: Font.DemiBold
       }
 
@@ -138,16 +141,19 @@ Item {
             required property var modelData
             width: label.implicitWidth + Style.gapWide * 2
             height: 26
-            radius: 13
-            color: pill.hovered ? Theme.washHover : Theme.wash
+            radius: Style.radius > 0 ? 13 : 0
+            color: pill.hovered ? (Style.hud ? Theme.accent : Theme.washHover) : Theme.wash
+            border.width: Style.hud ? 1 : 0
+            border.color: Theme.border
 
             Text {
               id: label
               anchors.centerIn: parent
-              text: modelData.text
-              color: Theme.foreground
-              font.family: Style.font.family
+              text: Style.hud ? modelData.text.toUpperCase() : modelData.text
+              color: Style.hud && pill.hovered ? Theme.accentForeground : Theme.foreground
+              font.family: Style.hud ? Style.font.mono : Style.font.family
               font.pixelSize: Style.font.small
+              font.letterSpacing: Style.hud ? 0.9 : 0
             }
 
             HoverHandler { id: pill }

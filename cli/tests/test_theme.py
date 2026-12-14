@@ -122,9 +122,39 @@ class RewriteLazygit(unittest.TestCase):
             "      - '#oldold'\n"
             "  commitLength:\n"
             "    show: true\n"
+            "  showRandomTip: true\n"
+            "  showCommandLog: true\n"
+            "  showPanelJumps: true\n"
+            "  nerdFontsVersion: \"\"\n"
+            "  border: rounded\n"
+            "  animateExplosion: true\n"
             "git:\n"
             "  autoFetch: true\n"
         )
+
+    def styled(self, style: dict | None) -> str:
+        data = json.loads(json.dumps(FIXTURE_THEME))
+        if style is not None:
+            data["style"] = style
+        return theme.rewrite_lazygit(self.config(), theme.Theme("fixture", data))
+
+    def test_layout_keys_follow_style(self):
+        out = self.styled({"lazygit": {"gui": {"border": "single", "showRandomTip": False,
+                                               "nerdFontsVersion": "3"}}})
+        self.assertIn("  border: single\n", out)
+        self.assertIn("  showRandomTip: false\n", out)
+        self.assertIn('  nerdFontsVersion: "3"\n', out)
+        self.assertIn("  showCommandLog: true\n", out)
+
+    def test_layout_defaults_keep_todays_config(self):
+        out = self.styled(None)
+        for line in ("  border: rounded", "  showRandomTip: true", "  showCommandLog: true",
+                     "  showPanelJumps: true", '  nerdFontsVersion: ""', "  animateExplosion: true"):
+            self.assertIn(line + "\n", out)
+
+    def test_theme_colours_can_be_overridden(self):
+        out = self.styled({"lazygit": {"theme": {"activeBorderColor": "#f2f2f0"}}})
+        self.assertIn("    activeBorderColor:\n      - '#f2f2f0'\n      - bold\n", out)
 
     def rewritten(self):
         t = theme.Theme("fixture", json.loads(json.dumps(FIXTURE_THEME)))
@@ -189,9 +219,20 @@ class RewriteHyprlock(unittest.TestCase):
             "    monitor =\n"
             "    path = /home/x/Pictures/wallpaper/a.jpg\n"
             "    color = rgba(0, 0, 0, 1.0)\n"
+            "    brightness = 0.55\n"
+            "    vibrancy = 0.17\n"
+            "    blur_passes = 0\n"
             "}\n"
             "\n"
             "input-field {\n"
+            "    size = 300, 50\n"
+            "    outline_thickness = 2\n"
+            "    rounding = -1\n"
+            "    dots_rounding = -1\n"
+            "    font_family = Sans\n"
+            "    check_color = rgba(cc8822ff)\n"
+            "    fail_color = rgba(cc2222ff)\n"
+            "    position = 0, -40\n"
             "    outer_color = rgba(000000ff)\n"
             "    inner_color = rgba(000000ff)\n"
             "    font_color = rgba(000000ff)\n"
@@ -201,11 +242,13 @@ class RewriteHyprlock(unittest.TestCase):
             "label {\n"
             "    color = rgba(000000ff)\n"
             "    font_size = 90\n"
+            "    font_family = SF Pro Display, Inter\n"
             "}\n"
             "\n"
             "label {\n"
             "    color = rgba(000000ff)\n"
             "    font_size = 20\n"
+            "    font_family = SF Pro Display, Inter\n"
             "}\n"
         )
 
@@ -239,6 +282,43 @@ class RewriteHyprlock(unittest.TestCase):
         out = self.rewritten()
         self.assertIn("font_size = 90", out)
         self.assertIn("font_size = 20", out)
+
+    def styled(self, style: dict | None) -> str:
+        data = json.loads(json.dumps(FIXTURE_THEME))
+        if style is not None:
+            data["style"] = style
+        return theme.rewrite_hyprlock(self.config(), theme.Theme("fixture", data))
+
+    def test_hyprlock_fonts_and_rounding_follow_style(self):
+        out = self.styled({
+            "fonts": {"ui": "Instrument Sans", "ui_fallback": "Inter"},
+            "hyprlock": {"rounding": 0, "outline": 1, "field_size": "420, 56",
+                         "field_position": "0, -180"},
+        })
+        self.assertIn("    rounding = 0\n", out)
+        self.assertIn("    outline_thickness = 1\n", out)
+        self.assertIn("    size = 420, 56\n", out)
+        self.assertIn("    position = 0, -180\n", out)
+        self.assertEqual(out.count("    font_family = Instrument Sans, Inter\n"), 2)
+
+    def test_hyprlock_background_and_field_follow_style(self):
+        out = self.styled({"hyprlock": {"brightness": 0.4, "vibrancy": 0, "blur_passes": 2,
+                                        "dots_rounding": 0, "field_font": "Mono",
+                                        "check_color": "rgba(f2f2f0ff)",
+                                        "fail_color": "rgba(ffffffff)"}})
+        for line in ("brightness = 0.4", "vibrancy = 0", "blur_passes = 2", "dots_rounding = 0",
+                     "font_family = Mono", "check_color = rgba(f2f2f0ff)",
+                     "fail_color = rgba(ffffffff)"):
+            self.assertIn(f"    {line}\n", out)
+
+    def test_hyprlock_defaults_keep_todays_lock_screen(self):
+        self.assertEqual(self.styled(None).count("SF Pro Display, Inter"), 2)
+        self.assertIn("    rounding = -1\n", self.styled(None))
+        self.assertIn("    size = 300, 50\n", self.styled(None))
+        for line in ("brightness = 0.55", "vibrancy = 0.17", "blur_passes = 0", "dots_rounding = -1",
+                     "font_family = Sans", "check_color = rgba(cc8822ff)",
+                     "fail_color = rgba(cc2222ff)"):
+            self.assertIn(f"    {line}\n", self.styled(None))
 
     def test_is_idempotent(self):
         t = theme.Theme("fixture", json.loads(json.dumps(FIXTURE_THEME)))
@@ -388,10 +468,14 @@ class Renderers(RepoCase):
         self.assertFalse(any("grub" in str(p) for p in files))
 
 
-WAYBAR_CSS = "/* >>> zenix theme <<< */\nold\n/* >>> end zenix theme <<< */\n"
+WAYBAR_CSS = (
+    "/* >>> zenix theme <<< */\nold\n/* >>> end zenix theme <<< */\n"
+    "/* >>> zenix style <<< */\n/* >>> end zenix style <<< */\n"
+)
 WAYBAR_JSONC = """{
   "height": 36,
   "clock": {
+    "format": "{:%a %d %b   %H:%M}",
     "calendar": {
       "format": {
         "months": "<span color='#000000'><b>{}</b></span>",
@@ -470,7 +554,7 @@ class ShippedThemes(unittest.TestCase):
             set(self.names),
             {"xcode-zenix", "catppuccin-mocha", "catppuccin-macchiato",
              "catppuccin-frappe", "catppuccin-latte", "tokyonight-night",
-             "tokyonight-storm", "nord"},
+             "tokyonight-storm", "nord", "zenix-bw"},
         )
 
     def test_generated_theme_files_match_their_generator(self):
@@ -512,6 +596,8 @@ class ShippedThemes(unittest.TestCase):
 
     def test_the_bar_and_btop_agree_on_the_meter_colours(self):
         for name, t in self.themes.items():
+            if t.style["btop"]["cpu"] is not None:
+                continue
             with self.subTest(theme=name):
                 self.assertEqual(t.btop_ramps["accent"][2], t.desktop["accent"])
                 self.assertEqual(t.btop_ramps["green"][2], t.desktop["status_good"])
@@ -578,6 +664,298 @@ class ShippedThemes(unittest.TestCase):
                 self.assertEqual(path.read_text(), text)
 
 
+WOFI_WITH_BLOCKS = (
+    "/* >>> zenix theme <<< */\n"
+    "/* >>> end zenix theme <<< */\n"
+    "window { border-radius: 12px; }\n"
+    "/* >>> zenix style <<< */\n"
+    "/* >>> end zenix style <<< */\n"
+)
+
+GHOSTTY_WITH_BLOCK = (
+    "theme = fixture\n"
+    "font-family = ZedMono Nerd Font\n"
+    "# >>> zenix style <<<\n"
+    "# >>> end zenix style <<<\n"
+)
+
+
+def style_block(text: str, opener: str, closer: str) -> str:
+    start = text.index(opener) + len(opener)
+    return text[start:text.index(closer)]
+
+
+class ThemeStyle(RepoCase):
+    def styled(self, style: dict, name: str = "styled") -> None:
+        path = make_theme(self.root, name)
+        data = json.loads(path.read_text())
+        data["style"] = style
+        path.write_text(json.dumps(data))
+
+    def test_a_theme_without_style_gets_the_defaults(self):
+        t = theme.load(self.repo, "fixture")
+        self.assertEqual(t.style["radius"]["window"], 12)
+        self.assertEqual(t.style["fonts"]["mono"], "ZedMono Nerd Font")
+
+    def test_style_overrides_merge_key_by_key(self):
+        self.styled({"radius": {"window": 0}})
+        t = theme.load(self.repo, "styled")
+        self.assertEqual(t.style["radius"]["window"], 0)
+        self.assertEqual(t.style["radius"]["row"], 8)
+
+    def test_the_defaults_are_not_shared_between_themes(self):
+        self.styled({"radius": {"window": 0}})
+        theme.load(self.repo, "styled")
+        self.assertEqual(theme.load(self.repo, "fixture").style["radius"]["window"], 12)
+
+    def test_switching_back_empties_every_style_block(self):
+        self.styled({"radius": {"window": 0}})
+        frag = self.root / "themes" / "styled"
+        frag.mkdir()
+        (frag / "wofi.css").write_text("window { border-radius: 0; }\n")
+        (frag / "ghostty.conf").write_text('font-family = ""\n')
+        (self.root / "wofi").mkdir()
+        (self.root / "wofi" / "style.css").write_text(WOFI_WITH_BLOCKS)
+        (self.root / "ghostty").mkdir()
+        (self.root / "ghostty" / "config.ghostty").write_text(GHOSTTY_WITH_BLOCK)
+
+        styled = theme.rewritten_files(theme.load(self.repo, "styled"), self.repo)
+        for path, text in styled.items():
+            path.write_text(text)
+        back = theme.rewritten_files(theme.load(self.repo, "fixture"), self.repo)
+
+        wofi = back[self.root / "wofi" / "style.css"]
+        ghostty = back[self.root / "ghostty" / "config.ghostty"]
+        self.assertEqual(
+            style_block(wofi, "/* >>> zenix style <<< */", "/* >>> end zenix style <<< */"), "\n"
+        )
+        self.assertEqual(
+            style_block(ghostty, "# >>> zenix style <<<", "# >>> end zenix style <<<"), "\n"
+        )
+
+
+class OverlayFragments(RepoCase):
+    def setUp(self) -> None:
+        super().setUp()
+        (self.root / "wofi").mkdir()
+        (self.root / "wofi" / "style.css").write_text(WOFI_WITH_BLOCKS)
+
+    def wofi(self) -> str:
+        t = theme.load(self.repo, "fixture")
+        return theme.rewritten_files(t, self.repo)[self.root / "wofi" / "style.css"]
+
+    def test_a_missing_fragment_renders_an_empty_block(self):
+        self.assertIn(
+            "/* >>> zenix style <<< */\n/* >>> end zenix style <<< */\n", self.wofi()
+        )
+
+    def test_a_fragment_lands_between_the_markers(self):
+        frag = self.root / "themes" / "fixture"
+        frag.mkdir()
+        (frag / "wofi.css").write_text("window { border-radius: 0; }\n")
+        out = self.wofi()
+        self.assertIn(
+            "/* >>> zenix style <<< */\nwindow { border-radius: 0; }\n"
+            "/* >>> end zenix style <<< */",
+            out,
+        )
+        self.assertIn("@define-color wofi-bg", out)
+        self.assertIn("window { border-radius: 12px; }", out)
+
+    def test_overlay_reads_the_fragment_without_its_trailing_newline(self):
+        frag = self.root / "themes" / "fixture"
+        frag.mkdir()
+        (frag / "x.conf").write_text("a = 1\n")
+        t = theme.load(self.repo, "fixture")
+        self.assertEqual(theme.overlay(t, self.repo, "x.conf"), "a = 1")
+        self.assertEqual(theme.overlay(t, self.repo, "missing.conf"), "")
+
+    def test_fzf_and_tmux_are_style_targets(self):
+        self.assertIn((("fzf", "fzfrc"), "hash", "fzfrc"), theme.STYLE_OVERLAYS)
+        self.assertIn((("tmux", "tmux.conf"), "hash", "tmux.conf"), theme.STYLE_OVERLAYS)
+
+    def test_gtk_overrides_are_a_style_target(self):
+        self.assertIn((("gtk", "zenix.css"), "css", "gtk.css"), theme.STYLE_OVERLAYS)
+
+    def test_a_file_without_style_markers_is_refused(self):
+        (self.root / "wofi" / "style.css").write_text(
+            "/* >>> zenix theme <<< */\n/* >>> end zenix theme <<< */\n"
+        )
+        with self.assertRaises(ZenixError) as caught:
+            self.wofi()
+        self.assertIn("zenix style", str(caught.exception))
+
+
+class HyprlockStyleBlock(unittest.TestCase):
+    def test_hyprlock_colour_rewrite_ignores_labels_inside_the_style_block(self):
+        base = RewriteHyprlock().config()
+        text = (
+            base
+            + "# >>> zenix style <<<\n"
+            + "label {\n    color = rgba(ffffffff)\n}\n"
+            + "# >>> end zenix style <<<\n"
+        )
+        t = theme.Theme("fixture", json.loads(json.dumps(FIXTURE_THEME)))
+        out = theme.rewrite_hyprlock(text, t)
+        self.assertIn("label {\n    color = rgba(ffffffff)\n}\n# >>> end zenix style <<<", out)
+
+
+class WaybarClockStyle(unittest.TestCase):
+    def rewrite(self, style: dict | None) -> str:
+        data = json.loads(json.dumps(FIXTURE_THEME))
+        if style is not None:
+            data["style"] = style
+        return theme.rewrite_waybar_config(WAYBAR_JSONC, theme.Theme("fixture", data))
+
+    def test_the_default_clock_format_is_kept(self):
+        self.assertIn('"format": "{:%a %d %b   %H:%M}",', self.rewrite(None))
+
+    def test_a_theme_can_set_the_clock_format(self):
+        fmt = "<span font_family='Instrument Serif'>{:%B %d}</span> {:%H:%M}"
+        out = self.rewrite({"waybar": {"clock_format": fmt}})
+        self.assertIn(f'"format": "{fmt}",', out)
+        self.assertIn('"months": "<span color=', out)
+
+
+WOFI_CONFIG = (
+    "show=drun\n"
+    "prompt=Search\n"
+    "\n"
+    "width=680\n"
+    "height=410\n"
+    "location=center\n"
+    "columns=1\n"
+    "line_wrap=off\n"
+    "\n"
+    "allow_images=true\n"
+    "image_size=32\n"
+)
+
+
+class WofiLayout(unittest.TestCase):
+    def rewrite(self, style: dict | None) -> str:
+        data = json.loads(json.dumps(FIXTURE_THEME))
+        if style is not None:
+            data["style"] = style
+        return theme.rewrite_wofi_config(WOFI_CONFIG, theme.Theme("fixture", data))
+
+    def test_the_defaults_keep_todays_launcher(self):
+        self.assertEqual(self.rewrite(None), WOFI_CONFIG)
+
+    def test_no_offset_is_written_because_it_breaks_centring(self):
+        self.assertNotIn("yoffset", json.dumps(theme.DEFAULT_STYLE["wofi"]))
+
+    def test_a_theme_can_move_and_grid_the_launcher(self):
+        out = self.rewrite({"wofi": {"location": "top", "width": 720, "height": 300,
+                                     "columns": 3, "image_size": 40}})
+        for line in ("location=top", "width=720", "height=300", "columns=3",
+                     "image_size=40"):
+            self.assertIn(line + "\n", out)
+        self.assertIn("show=drun\n", out)
+
+
+class BtopStyle(unittest.TestCase):
+    def render(self, style: dict | None) -> str:
+        data = json.loads(json.dumps(FIXTURE_THEME))
+        if style is not None:
+            data["style"] = style
+        return theme.render_btop_theme(theme.Theme("fixture", data))
+
+    def test_cpu_and_temp_follow_the_status_colours_by_default(self):
+        d = FIXTURE_THEME["desktop"]
+        out = self.render(None)
+        self.assertIn(f'theme[cpu_start]="{d["status_good"]}"', out)
+        self.assertIn(f'theme[temp_start]="{d["accent"]}"', out)
+
+    def test_a_theme_can_give_btop_its_own_cpu_and_temp_ramps(self):
+        out = self.render({"btop": {"cpu": ["#000001", "#000002", "#000003"],
+                                    "temp": ["#000004", "#000005", "#000006"]}})
+        self.assertIn('theme[cpu_start]="#000001"', out)
+        self.assertIn('theme[cpu_end]="#000003"', out)
+        self.assertIn('theme[temp_mid]="#000005"', out)
+
+
+class HyprlandStyle(RepoCase):
+    def rewrite(self, style: dict | None) -> str:
+        data = json.loads(json.dumps(FIXTURE_THEME))
+        if style is not None:
+            data["style"] = style
+        return theme.rewrite_hyprland_lua(self.lua(), theme.Theme("fixture", data))
+
+    def test_hyprland_takes_rounding_border_and_blur_from_style(self):
+        out = self.rewrite({"radius": {"window": 0}, "border": {"window": 1},
+                            "blur": {"size": 10, "vibrancy": 0}})
+        self.assertIn("\t\trounding = 0,\n", out)
+        self.assertIn("\t\tborder_size = 1,\n", out)
+        self.assertIn("\t\t\tsize = 10,\n", out)
+        self.assertIn("\t\t\tvibrancy = 0,\n", out)
+        self.assertIn("\t\t\tpasses = 3,\n", out)
+        self.assertIn("\t\trounding_power = 2,\n", out)
+
+    def test_no_style_leaves_the_shape_lines_as_they_are(self):
+        out = self.rewrite(None)
+        for line in ("\t\trounding = 12,", "\t\tborder_size = 2,", "\t\t\tsize = 8,",
+                     "\t\t\tpasses = 3,", "\t\t\tvibrancy = 0.22,"):
+            self.assertIn(line + "\n", out)
+
+
+@real_only
+class ZenixBwFragments(unittest.TestCase):
+    def test_ghostty_style_block_resets_the_font_list(self):
+        repo = Repo(REAL)
+        t = theme.load(repo, "zenix-bw")
+        body = theme.overlay(t, repo, "ghostty.conf").splitlines()
+        self.assertEqual(body[0], 'font-family = ""')
+        self.assertIn(f'font-family = "{t.style["fonts"]["mono"]}"', body)
+
+
+GRUB_TXT = (
+    'desktop-color: "#000000"\n'
+    'message-color: "#000000"\n'
+    'message-bg-color: "#000000"\n'
+    '+ boot_menu {\n'
+    '    item_color          = "#000000"\n'
+    '    selected_item_color = "#000000"\n'
+    '}\n'
+    '+ progress_bar {\n'
+    '    bg_color     = "#000000"\n'
+    '    fg_color     = "#000000"\n'
+    '    border_color = "#000000"\n'
+    '}\n'
+)
+
+
+class GrubLayout(RepoCase):
+    def setUp(self) -> None:
+        super().setUp()
+        for name in ("theme", "theme-bw"):
+            (self.root / "grub" / name).mkdir(parents=True)
+            (self.root / "grub" / name / "theme.txt").write_text(GRUB_TXT)
+
+    def files(self, style: dict | None) -> dict:
+        path = make_theme(self.root, "probe")
+        if style is not None:
+            data = json.loads(path.read_text())
+            data["style"] = style
+            path.write_text(json.dumps(data))
+        return theme.rewritten_files(theme.load(self.repo, "probe"), self.repo)
+
+    def test_grub_rewrite_targets_the_layout_dir(self):
+        files = self.files({"grub": {"layout": "framed"}})
+        self.assertIn(self.root / "grub" / "theme-bw" / "theme.txt", files)
+        self.assertNotIn(self.root / "grub" / "theme" / "theme.txt", files)
+
+    def test_the_default_layout_keeps_the_original_dir(self):
+        files = self.files(None)
+        self.assertIn(self.root / "grub" / "theme" / "theme.txt", files)
+        self.assertNotIn(self.root / "grub" / "theme-bw" / "theme.txt", files)
+
+    def test_grub_theme_dir_names_the_layout(self):
+        make_theme(self.root, "probe")
+        t = theme.load(self.repo, "probe")
+        self.assertEqual(theme.grub_theme_dir(t, self.repo), self.root / "grub" / "theme")
+
+
 def luminance(colour: str) -> float:
     def channel(v: int) -> float:
         s = v / 255
@@ -601,6 +979,49 @@ if __name__ == "__main__":
 
 
 class ShellTheme(unittest.TestCase):
+    def render(self, style: dict | None) -> str:
+        data = json.loads(json.dumps(FIXTURE_THEME))
+        if style is not None:
+            data["style"] = style
+        return theme.render_shell_theme(theme.Theme("fixture", data))
+
+    def test_shell_theme_exports_radius_and_fonts(self):
+        out = self.render({
+            "radius": {"panel": 0, "row": 0},
+            "fonts": {"ui": "Instrument Sans", "display": "Instrument Sans",
+                      "display_stretch": 75, "accent_italic": True,
+                      "accent": "Instrument Serif", "mono": "MartianMono Nerd Font Mono"},
+        })
+        self.assertIn("readonly property int displayStretch: 75\n", out)
+        self.assertIn("readonly property bool accentItalic: true\n", out)
+        self.assertIn("readonly property int radius: 0\n", out)
+        self.assertIn("readonly property int rowRadius: 0\n", out)
+        self.assertIn('readonly property string fontFamily: "Instrument Sans"\n', out)
+        self.assertIn('readonly property string fontDisplay: "Instrument Sans"\n', out)
+        self.assertIn('readonly property string fontAccent: "Instrument Serif"\n', out)
+        self.assertIn('readonly property string fontMono: "MartianMono Nerd Font Mono"\n', out)
+
+    def test_shell_theme_exports_the_hud_flag(self):
+        self.assertIn("readonly property bool hud: false\n", self.render(None))
+        self.assertIn("readonly property bool hud: true\n", self.render({"shell": {"hud": True}}))
+
+    def test_display_and_accent_fonts_keep_a_fallback_chain(self):
+        out = self.render(None)
+        self.assertIn('readonly property string fontDisplay: "SF Pro Display, Inter, Noto Sans, sans-serif"\n', out)
+        self.assertIn('readonly property string fontAccent: "SF Pro Display, Inter, Noto Sans, sans-serif"\n', out)
+
+    def test_shell_theme_defaults_reproduce_the_old_style(self):
+        out = self.render(None)
+        self.assertIn("readonly property int displayStretch: 100\n", out)
+        self.assertIn("readonly property bool accentItalic: false\n", out)
+        self.assertIn("readonly property int radius: 14\n", out)
+        self.assertIn("readonly property int rowRadius: 8\n", out)
+        self.assertIn('readonly property string fontFamily: "SF Pro Display, Inter, Noto Sans, sans-serif"\n', out)
+        self.assertIn(
+            'readonly property string fontMono: "ZedMono Nerd Font, JetBrainsMono Nerd Font, monospace"\n',
+            out,
+        )
+
     def test_shell_theme_has_an_opaque_surface(self):
         t = theme.Theme("fixture", json.loads(json.dumps(FIXTURE_THEME)))
         self.assertIn('readonly property color surface: "#ff483838"', theme.render_shell_theme(t))

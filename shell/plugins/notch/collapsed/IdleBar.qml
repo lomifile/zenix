@@ -15,6 +15,8 @@ Item {
   property string clockFormat: "HH:mm"
   property string dateFormat: "ddd d MMM"
   property int maxWorkspaces: 5
+  property bool showWorkspaces: true
+  property bool showBattery: true
   property var media: null
   property var cava: null
 
@@ -44,10 +46,35 @@ Item {
     precision: SystemClock.Minutes
   }
 
+  Text {
+    anchors.left: parent.left
+    anchors.leftMargin: Style.gapWide
+    anchors.verticalCenter: parent.verticalCenter
+    visible: !root.showWorkspaces
+    text: Qt.locale().toString(clock.date, "ddd").toUpperCase()
+    color: Theme.muted
+    font.family: Style.font.mono
+    font.pixelSize: Style.font.small
+    font.letterSpacing: 0.9
+  }
+
+  Text {
+    anchors.right: parent.right
+    anchors.rightMargin: Style.gapWide
+    anchors.verticalCenter: parent.verticalCenter
+    visible: !(root.showBattery && root.battery.present)
+    text: "W" + Stats.isoWeek(clock.date)
+    color: Theme.muted
+    font.family: Style.font.mono
+    font.pixelSize: Style.font.small
+    font.letterSpacing: 0.9
+  }
+
   Row {
     anchors.left: parent.left
     anchors.leftMargin: Style.gapWide
     anchors.verticalCenter: parent.verticalCenter
+    visible: root.showWorkspaces
     spacing: 3
 
     Text {
@@ -73,7 +100,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: 16
         height: 16
-        radius: 8
+        radius: Style.radius > 0 ? 8 : 0
         color: modelData.active ? Theme.accent
           : (chipHover.hovered ? Theme.washBold : (modelData.occupied ? Theme.washStrong : Theme.wash))
 
@@ -114,14 +141,15 @@ Item {
 
   Row {
     anchors.centerIn: parent
-    spacing: 6
+    spacing: Style.font.accentItalic ? 10 : 6
 
     Text {
       anchors.verticalCenter: parent.verticalCenter
       text: Qt.locale().toString(clock.date, root.dateFormat)
       color: Theme.muted
-      font.family: Style.font.family
-      font.pixelSize: Style.font.small + 1
+      font.family: Style.font.accent
+      font.italic: Style.font.accentItalic
+      font.pixelSize: Style.font.accentItalic ? Style.font.body + 2 : Style.font.small + 1
       font.capitalization: Font.Capitalize
     }
 
@@ -129,8 +157,9 @@ Item {
       anchors.verticalCenter: parent.verticalCenter
       text: Qt.locale().toString(clock.date, root.clockFormat)
       color: Theme.foreground
-      font.family: Style.font.family
-      font.pixelSize: Style.font.body
+      font.family: Style.font.display
+      font.variableAxes: ({ "wdth": Style.font.displayStretch })
+      font.pixelSize: Style.font.displayStretch < 100 ? Style.font.title + 5 : Style.font.body
       font.weight: Font.DemiBold
     }
 
@@ -147,7 +176,7 @@ Item {
     anchors.right: parent.right
     anchors.rightMargin: Style.gapWide
     anchors.verticalCenter: parent.verticalCenter
-    visible: root.battery.present
+    visible: root.battery.present && root.showBattery
     spacing: 3
 
     Text {

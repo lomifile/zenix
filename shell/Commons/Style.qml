@@ -6,8 +6,9 @@ import QtQuick
 // and left unscaled: Quickshell already hands each window its screen's device
 // pixel ratio, so scaling here would apply it twice.
 QtObject {
-  readonly property int radius: 14
-  readonly property int rowRadius: 8
+  readonly property bool hud: Theme.hud
+  readonly property int radius: Theme.radius
+  readonly property int rowRadius: Theme.rowRadius
   readonly property int border: 1
 
   readonly property int gapTight: 4
@@ -18,9 +19,13 @@ QtObject {
   readonly property QtObject font: QtObject {
     // Matches the bar and the lock screen. The fallbacks matter on a fresh
     // install, where the Apple faces are not in place until fonts are synced.
-    readonly property string family: "SF Pro Display, Inter, Noto Sans, sans-serif"
+    readonly property string family: Theme.fontFamily
     // Nerd Font glyphs and column-aligned numbers both come from here.
-    readonly property string mono: "ZedMono Nerd Font, JetBrainsMono Nerd Font, monospace"
+    readonly property string mono: Theme.fontMono
+    readonly property string display: Theme.fontDisplay
+    readonly property string accent: Theme.fontAccent
+    readonly property bool accentItalic: Theme.accentItalic
+    readonly property int displayStretch: Theme.displayStretch
     readonly property int title: 15
     readonly property int body: 13
     readonly property int small: 11

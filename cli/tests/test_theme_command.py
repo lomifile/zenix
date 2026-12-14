@@ -25,6 +25,7 @@ class ThemeCase(RepoCase):
             mock.patch.object(theme, "which", return_value=False),
             mock.patch.object(theme, "capture", return_value=None),
             mock.patch.object(theme, "SDDM_THEME_DIR", self.home / "sddm"),
+            mock.patch.object(theme, "SYSTEM_FONTS_DIR", self.home / "fonts"),
             mock.patch.object(theme, "gtk_theme_installed", return_value=True),
         ):
             patcher.start()
@@ -209,6 +210,7 @@ class CmdSet(ThemeCase):
         (self.root / "sddm" / "zenix" / "theme.conf").write_text(
             "[General]\n# >>> zenix theme <<<\nbackgroundColor=#000000\n"
             "# >>> end zenix theme <<<\n"
+            "# >>> zenix style <<<\n# >>> end zenix style <<<\n"
         )
         ctx = self.applying()
         _, cap = capture(theme.cmd_set, ctx, self.repo, self.args(name="fixture"))
@@ -236,11 +238,59 @@ class CmdSet(ThemeCase):
             _, cap = capture(theme.cmd_set, ctx, self.repo, self.args(name="fixture"))
         self.assertIn("btop is running", cap.all)
 
+    def test_the_live_hyprlock_copy_is_refreshed_keeping_its_wallpaper(self):
+        (self.root / "hypr" / "hyprlock.conf").write_text(
+            "background {\n    path = /repo/default.png\n}\nlabel {\n    font_size = 170\n}\n"
+        )
+        live = self.home / ".config" / "hypr" / "hyprlock.conf"
+        live.parent.mkdir(parents=True)
+        live.write_text("background {\n    path = /home/x/Pictures/wallpaper/wolf.png\n}\nlabel {\n    font_size = 90\n}\n")
+        ctx = self.applying()
+        ctx.write.side_effect = lambda path, text: path.write_text(text)
+        capture(theme.apply_hyprlock, ctx, self.repo)
+        text = live.read_text()
+        self.assertIn("font_size = 170", text)
+        self.assertIn("path = /home/x/Pictures/wallpaper/wolf.png", text)
+
+    def test_a_linked_hyprlock_config_is_left_alone(self):
+        (self.root / "hypr" / "hyprlock.conf").write_text("background {\n    path = /a.png\n}\n")
+        live = self.home / ".config" / "hypr" / "hyprlock.conf"
+        live.parent.mkdir(parents=True)
+        live.symlink_to(self.root / "hypr" / "hyprlock.conf")
+        ctx = self.applying()
+        capture(theme.apply_hyprlock, ctx, self.repo)
+        ctx.write.assert_not_called()
+
+    def test_the_greeter_gets_its_qml_and_fonts_too(self):
+        greeter = self.root / "sddm" / "zenix"
+        greeter.mkdir(parents=True)
+        (greeter / "theme.conf").write_text(
+            "[General]\n# >>> zenix theme <<<\nbackgroundColor=#000000\n"
+            "# >>> end zenix theme <<<\n"
+            "# >>> zenix style <<<\n# >>> end zenix style <<<\n"
+        )
+        (greeter / "Main.qml").write_text("Item {}\n")
+        (greeter / "ThemedCombo.qml").write_text("Item {}\n")
+        (self.root / "assets" / "fonts").mkdir(parents=True)
+        (self.root / "assets" / "fonts" / "Face.ttf").write_bytes(b"ttf")
+        (self.home / "sddm").mkdir()
+        ctx = self.applying()
+        capture(theme.cmd_set, ctx, self.repo, self.args(name="fixture"))
+        calls = [c.args[0] for c in ctx.run.call_args_list]
+        installed = {Path(c[-1]).name for c in calls if c[:2] == ["sudo", "install"]}
+        self.assertTrue({"theme.conf", "Main.qml", "ThemedCombo.qml"} <= installed)
+        self.assertIn(
+            ["sudo", "install", "-D", "-m", "644", str(self.root / "assets" / "fonts" / "Face.ttf"),
+             str(self.home / "fonts" / "Face.ttf")],
+            calls,
+        )
+
     def test_a_failed_greeter_install_is_not_reported_as_success(self):
         (self.root / "sddm" / "zenix").mkdir(parents=True)
         (self.root / "sddm" / "zenix" / "theme.conf").write_text(
             "[General]\n# >>> zenix theme <<<\nbackgroundColor=#000000\n"
             "# >>> end zenix theme <<<\n"
+            "# >>> zenix style <<<\n# >>> end zenix style <<<\n"
         )
         (self.home / "sddm").mkdir()
         ctx = mock.Mock(dry_run=False, apply=True)

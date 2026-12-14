@@ -26,11 +26,25 @@
 --cycle
 
 # >>> zenix theme <<<
---color=fg:#bac2de,bg:#1e1e2e,hl:#89b4fa
---color=fg+:#cdd6f4,bg+:#45475a,hl+:#89b4fa
---color=info:#6c7086,border:#313244,separator:#313244
---color=prompt:#89b4fa,pointer:#a6e3a1,marker:#fab387
---color=spinner:#b4befe,header:#6c7086,label:#bac2de
---color=query:#cdd6f4,scrollbar:#313244,gutter:#1e1e2e
---color=preview-fg:#bac2de,preview-bg:#1e1e2e,preview-border:#313244
+--color=fg:#a3a09a,bg:#131315,hl:#a7bfc9
+--color=fg+:#d6d3cc,bg+:#2b2b30,hl+:#a7bfc9
+--color=info:#8e8c88,border:#1f1f23,separator:#1f1f23
+--color=prompt:#a7bfc9,pointer:#a9c2bb,marker:#d3b89f
+--color=spinner:#bfb4cf,header:#8e8c88,label:#a3a09a
+--color=query:#d6d3cc,scrollbar:#1f1f23,gutter:#131315
+--color=preview-fg:#a3a09a,preview-bg:#131315,preview-border:#1f1f23
 # >>> end zenix theme <<<
+
+# >>> zenix style <<<
+--border=sharp
+--preview-window=border-sharp
+--separator=─
+--scrollbar=▐
+--pointer=▌
+--marker=■
+--prompt='› '
+--info=inline-right
+--color=fg+:#131315,bg+:#e6e2d9,hl+:#131315,pointer:#131315,marker:#131315
+--color=border:#2b2b30,separator:#2b2b30,scrollbar:#5a5a5e,preview-border:#2b2b30
+--color=prompt:#e6e2d9,info:#5a5a5e,label:#8e8c88
+# >>> end zenix style <<<

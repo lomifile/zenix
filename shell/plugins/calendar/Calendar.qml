@@ -189,7 +189,7 @@ Item {
                 Layout.fillHeight: true
                 Layout.minimumHeight: 28
                 implicitWidth: 3
-                radius: 2
+                radius: Style.radius > 0 ? 2 : 0
                 color: Theme.accent
               }
 

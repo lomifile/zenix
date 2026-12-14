@@ -12,10 +12,15 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "theme")
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+OPTS = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
+OUT = Path(ARGS[0] if ARGS else "theme")
 W, H = 1920, 1080
+
+FONTS = Path(__file__).resolve().parent.parent / "assets" / "fonts"
+BONE = (0xE6, 0xE2, 0xD9)
 
 GROUND = (0x14, 0x14, 0x16)
 LIFT = (0x1E, 0x1E, 0x22)          # barely-there centre lift, not a gradient
@@ -116,7 +121,58 @@ def nine_slice(prefix: str, radius: int, fill, edge=None) -> None:
         tile.crop(box).save(OUT / f"{prefix}_{name}.png")
 
 
+def square_slice(prefix: str, fill, edge=None) -> None:
+    edge = edge or fill
+    for name in ("nw", "ne", "sw", "se", "n", "s", "w", "e"):
+        Image.new("RGBA", (1, 1), edge).save(OUT / f"{prefix}_{name}.png")
+    Image.new("RGBA", (1, 1), fill).save(OUT / f"{prefix}_c.png")
+
+
+def variable_font(path: Path, size: int, axes: dict) -> ImageFont.FreeTypeFont:
+    font = ImageFont.truetype(str(path), size)
+    tags = {"Width": "wdth", "Weight": "wght"}
+    values = []
+    for axis in font.get_variation_axes():
+        name = axis["name"].decode() if isinstance(axis["name"], bytes) else axis["name"]
+        values.append(axes.get(tags.get(name, name), axis["default"]))
+    font.set_variation_by_axes(values)
+    return font
+
+
+def framed_background(wallpaper: Path) -> None:
+    img = Image.open(wallpaper).convert("L")
+    scale = max(W / img.width, H / img.height)
+    img = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
+    left, top = (img.width - W) // 2, (img.height - H) // 2
+    img = img.crop((left, top, left + W, top + H))
+    img = img.filter(ImageFilter.GaussianBlur(2))
+    img = img.point(lambda v: max(0, min(255, round(((v - 128) * 1.1 + 128) * 0.36))))
+    base = img.convert("RGB")
+
+    d = ImageDraw.Draw(base)
+    wordmark = variable_font(FONTS / "InstrumentSans[wdth,wght].ttf", 115,
+                             {"wdth": 75, "wght": 560})
+    tagline = ImageFont.truetype(str(FONTS / "InstrumentSerif-Italic.ttf"), 29)
+    for text, font, y, fill in (("ZENIX", wordmark, 204, BONE),
+                                ("choose what wakes up", tagline, 330, (0xA3, 0xA0, 0x9A))):
+        box = d.textbbox((0, 0), text, font=font)
+        d.text(((W - (box[2] - box[0])) / 2 - box[0], y - box[1]), text, font=font, fill=fill)
+    base.save(OUT / "background.png")
+
+
+def framed() -> None:
+    wallpaper = Path(OPTS["wallpaper"])
+    OUT.mkdir(parents=True, exist_ok=True)
+    framed_background(wallpaper)
+    square_slice("menu", (19, 19, 21, 150), (230, 226, 217, 140))
+    square_slice("select", BONE + (255,))
+    print(f"wrote background.png, menu_*.png and select_*.png into {OUT}/")
+
+
 def main() -> None:
+    if OPTS.get("layout") == "framed":
+        framed()
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "icons").mkdir(exist_ok=True)
 

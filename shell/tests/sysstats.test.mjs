@@ -98,3 +98,10 @@ test("batteryGlyph steps with the level and shows charging", () => {
   assert.equal(s.batteryGlyph(5, false), "󰂎");
   assert.equal(s.batteryGlyph(40, true), "󰂄");
 });
+
+test("isoWeek follows ISO 8601, including year edges", () => {
+  assert.equal(s.isoWeek(new Date(2026, 11, 14)), 51);
+  assert.equal(s.isoWeek(new Date(2026, 0, 1)), 1);
+  assert.equal(s.isoWeek(new Date(2027, 0, 1)), 53);
+  assert.equal(s.isoWeek(new Date(2024, 11, 30)), 1);
+});

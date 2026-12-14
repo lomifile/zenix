@@ -27,7 +27,7 @@ Item {
     anchors.rightMargin: Style.gapWide
     anchors.verticalCenter: parent.verticalCenter
     height: 5
-    radius: 2.5
+    radius: Style.radius > 0 ? 2.5 : 0
     color: Theme.washStrong
 
     Rectangle {

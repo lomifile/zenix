@@ -4,10 +4,10 @@ A macOS-flavoured Arch Linux desktop — Hyprland, Quickshell, Neovim — kept i
 one repo and installed by one script.
 
 Every surface — editor, terminal, bar, launcher, popups, lock screen, greeter —
-is painted from one named theme, switched with `zenix theme set`. Eight ship:
+is painted from one named theme, switched with `zenix theme set`. Nine ship:
 the four Catppuccin flavours, Tokyo Night (`tokyonight-night`,
-`tokyonight-storm`), `nord`, and `xcode-zenix`, the original Xcode Dark and
-macOS Sonoma pairing. The terminal and everything in it is opaque; the bar,
+`tokyonight-storm`), `nord`, `xcode-zenix`, the original Xcode Dark and
+macOS Sonoma pairing, and `zenix-bw`, a square monochrome glass theme. The terminal and everything in it is opaque; the bar,
 the launcher and the popups stay translucent over the compositor's blur.
 
 Most configs are symlinks back into this checkout, so a change made on the
@@ -116,7 +116,7 @@ In zsh: `Ctrl`+`F` opens the tmux sessionizer, `Ctrl`+`A` attaches a session,
 One palette, named in `themes/`, applied to every surface at once:
 
 ```
-zenix theme list                      # the eight, current one tagged
+zenix theme list                      # the nine, current one tagged
 zenix theme current                   # and whether every surface agrees
 zenix theme set catppuccin-mocha
 zenix theme show catppuccin-latte     # the resolved palette, role by role
@@ -128,6 +128,7 @@ zenix theme show catppuccin-latte     # the resolved palette, role by role
 | `catppuccin-macchiato`, `catppuccin-frappe` | the same, one and two steps lighter |
 | `catppuccin-latte` | the light flavour |
 | `xcode-zenix` | the original: Xcode Dark for the editor, macOS Sonoma for the desktop |
+| `zenix-bw` | black and white liquid glass, square corners, Instrument Sans / Instrument Serif / Martian Mono; ice blue in nvim only |
 
 A theme file is the *only* place a colour is written by hand. Everything else
 is generated from it, one of four ways depending on how much the target file
@@ -144,6 +145,24 @@ anchored on structure where the app rewrites the file and drops comments
 invented to fit — `themes/xcode-zenix.json` is the old hand-written values
 extracted verbatim, and selecting it reproduces them byte for byte. That is
 also the test: `zenix theme set xcode-zenix` must leave `git diff` empty.
+
+### Style and overlays
+
+A theme may also carry a `style` section (fonts, corner radii, border and blur,
+the lock-screen field, the greeter and GRUB layouts) and an overlay folder,
+`themes/<name>/`, of hand-written fragments. Leave either out and the defaults
+in `DEFAULT_STYLE` (`cli/src/zenix/theme.py`) reproduce the original look, so
+only `zenix-bw` uses them today. Style values go into existing keys
+(`rounding` in `hyprland.lua`, the hyprlock field, `Theme.qml`'s radius and
+fonts). Fragments fill a second marker block, `>>> zenix style <<<`, at the end
+of `waybar-style.css`, `wofi/style.css`, `hyprlock.conf`, `config.ghostty` and
+the greeter's `theme.conf`: later rules and keys win, and a theme without a
+fragment leaves the block empty. The greeter switches to its side-panel layout
+on `layout=panel`. GRUB has a second, framed layout in `grub/theme-bw/`
+(`grub/build.sh bw`), and `install.sh` copies whichever one the active theme
+names. The fonts are vendored in `assets/fonts/` (OFL), except Martian Mono,
+which comes from `ttf-martian-mono-nerd`. They are linked into
+`~/.local/share/fonts` and copied to `/usr/local/share/fonts` for the greeter.
 
 Generated output is committed, so `install.sh` only ever links it — the
 generator is `zenix theme set` and nothing else. Apps that select a theme by

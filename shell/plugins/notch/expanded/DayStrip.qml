@@ -72,16 +72,17 @@ Item {
           anchors.horizontalCenter: parent.horizontalCenter
           text: Qt.locale().dayName((cell.modelData.weekday + 1) % 7, Locale.ShortFormat).slice(0, 3)
           color: cell.isSelected || cell.modelData.isToday ? Theme.foreground : Theme.faint
-          font.family: Style.font.family
+          font.family: Style.hud ? Style.font.mono : Style.font.family
           font.pixelSize: Style.font.small - 1
-          font.capitalization: Font.Capitalize
+          font.capitalization: Style.hud ? Font.AllUppercase : Font.Capitalize
+          font.letterSpacing: Style.hud ? 0.9 : 0
         }
 
         Rectangle {
           anchors.horizontalCenter: parent.horizontalCenter
           width: 22
           height: 22
-          radius: 11
+          radius: Style.radius > 0 ? 11 : 0
           color: cell.modelData.isToday ? Theme.accent : "transparent"
 
           Text {
@@ -89,8 +90,9 @@ Item {
             text: cell.modelData.day
             color: cell.modelData.isToday ? Theme.accentForeground
               : (cell.isSelected ? Theme.foreground : Theme.muted)
-            font.family: Style.font.family
-            font.pixelSize: Style.font.body
+            font.family: Style.hud ? Style.font.display : Style.font.family
+            font.variableAxes: Style.hud ? ({ "wdth": Style.font.displayStretch }) : ({})
+            font.pixelSize: Style.hud ? Style.font.title + 1 : Style.font.body
             font.weight: cell.modelData.isToday || cell.isSelected ? Font.DemiBold : Font.Normal
           }
         }

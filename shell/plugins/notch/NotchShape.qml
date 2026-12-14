@@ -9,6 +9,7 @@ Shape {
   property real shoulder: 10
   property real radius: 14
   property color fill: "black"
+  property color stroke: "transparent"
 
   readonly property real r: Math.min(radius, bodyHeight / 2, bodyWidth / 2)
 
@@ -18,7 +19,8 @@ Shape {
 
   ShapePath {
     fillColor: root.fill
-    strokeWidth: -1
+    strokeWidth: root.stroke.a > 0 ? 1 : -1
+    strokeColor: root.stroke
     startX: 0
     startY: 0
 

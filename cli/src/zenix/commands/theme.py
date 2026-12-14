@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from pathlib import Path
 
 from zenix import theme as gen
@@ -12,6 +14,7 @@ from zenix.context import capture, live_hypr_instance, which
 THEME_KEY = "theme"
 
 SDDM_THEME_DIR = Path("/usr/share/sddm/themes/zenix")
+SYSTEM_FONTS_DIR = Path("/usr/local/share/fonts/zenix")
 TMUX_PLUGIN_THEME = Path("tmux/plugins/tokyo-night-tmux/src/themes.sh")
 
 GSETTINGS_IFACE = "org.gnome.desktop.interface"
@@ -269,13 +272,32 @@ def apply_hyprland(ctx) -> None:
         info("hyprland did not take the reload; it lands at next login")
 
 
+def apply_hyprlock(ctx, repo) -> None:
+    live = Path.home() / ".config" / "hypr" / "hyprlock.conf"
+    src = repo.root / "hypr" / "hyprlock.conf"
+    if not src.is_file() or not live.exists() or live.is_symlink():
+        return
+    path = re.search(r"(?m)^\s*path\s*=.*$", live.read_text())
+    text = src.read_text()
+    if path:
+        text = re.sub(r"(?m)^\s*path\s*=.*$", lambda _: path.group(0), text, count=1)
+    ctx.write(live, text)
+    ok(f"{live} refreshed")
+
+
 def apply_greeter(ctx, repo) -> None:
     src = repo.root / "sddm" / "zenix" / "theme.conf"
     if not src.is_file():
         return
     if SDDM_THEME_DIR.is_dir() or ctx.dry_run:
-        failed = ctx.run(["sudo", "install", "-m", "644", str(src),
-                          str(SDDM_THEME_DIR / "theme.conf")]) != 0
+        files = [src, *sorted(src.parent.glob("*.qml"))]
+        failed = any(
+            ctx.run(["sudo", "install", "-m", "644", str(f), str(SDDM_THEME_DIR / f.name)]) != 0
+            for f in files
+        )
+        for font in sorted((repo.root / "assets" / "fonts").glob("*.ttf")):
+            failed |= ctx.run(["sudo", "install", "-D", "-m", "644", str(font),
+                               str(SYSTEM_FONTS_DIR / font.name)]) != 0
         if failed:
             info("greeter palette not installed; it lands when install.sh next runs")
         else:
@@ -328,5 +350,6 @@ def cmd_set(ctx, repo, args) -> None:
     apply_hyprland(ctx)
     apply_gsettings(ctx, t)
     apply_papirus(ctx, t)
+    apply_hyprlock(ctx, repo)
     apply_greeter(ctx, repo)
     report_deferred(ctx, repo)

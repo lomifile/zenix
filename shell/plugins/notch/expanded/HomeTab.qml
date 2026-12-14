@@ -30,7 +30,7 @@ Item {
 
     implicitWidth: chipRow.implicitWidth + Style.gap * 2
     implicitHeight: 24
-    radius: 12
+    radius: Style.radius > 0 ? 12 : 0
     color: chipHover.hovered ? Theme.washHover : Theme.wash
 
     Row {
@@ -92,11 +92,12 @@ Item {
         spacing: Style.gap
 
         Text {
-          text: "Desktop"
+          text: Style.hud ? "DESKTOP" : "Desktop"
           color: Theme.faint
-          font.family: Style.font.family
+          font.family: Style.hud ? Style.font.mono : Style.font.family
           font.pixelSize: Style.font.small
-          font.weight: Font.DemiBold
+          font.weight: Style.hud ? Font.Normal : Font.DemiBold
+          font.letterSpacing: Style.hud ? 0.9 : 0
         }
 
         Flow {
@@ -110,7 +111,7 @@ Item {
               required property var modelData
               width: Math.max(24, label.implicitWidth + 12)
               height: 22
-              radius: 6
+              radius: Style.radius > 0 ? 6 : 0
               color: modelData.active ? Theme.accent : (wsHover.hovered ? Theme.washHover : Theme.wash)
 
               Text {
@@ -216,8 +217,8 @@ Item {
         Rectangle {
           anchors.verticalCenter: parent.verticalCenter
           width: parent.width
-          height: 5
-          radius: 2.5
+          height: Style.hud ? 2 : 5
+          radius: Style.radius > 0 ? 2.5 : 0
           color: Theme.washStrong
 
           Rectangle {
@@ -233,7 +234,7 @@ Item {
           anchors.verticalCenter: parent.verticalCenter
           width: 12
           height: 12
-          radius: 6
+          radius: Style.radius > 0 ? 6 : 0
           color: Theme.foreground
           visible: sliderHover.hovered || drag.active
         }

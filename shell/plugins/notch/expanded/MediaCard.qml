@@ -26,8 +26,10 @@ Item {
     spacing: Style.gapWide
 
     ClippingRectangle {
-      Layout.preferredWidth: 72
-      Layout.preferredHeight: 72
+      Layout.preferredWidth: Style.hud ? 104 : 72
+      Layout.preferredHeight: Style.hud ? 104 : 72
+      border.width: Style.hud ? 1 : 0
+      border.color: Theme.border
       Layout.alignment: Qt.AlignTop
       radius: Style.rowRadius
       color: Theme.elevated
@@ -57,22 +59,35 @@ Item {
       spacing: Style.gapTight
 
       Text {
+        visible: Style.hud
+        text: root.media.playing ? "NOW PLAYING" : "PAUSED"
+        color: Theme.muted
+        font.family: Style.font.mono
+        font.pixelSize: Style.font.small - 1
+        font.letterSpacing: 0.9
+      }
+
+      Text {
         Layout.fillWidth: true
         text: root.media.title
         elide: Text.ElideRight
         color: Theme.foreground
-        font.family: Style.font.family
-        font.pixelSize: Style.font.title
+        font.family: Style.hud ? Style.font.display : Style.font.family
+        font.variableAxes: Style.hud ? ({ "wdth": Style.font.displayStretch }) : ({})
+        font.pixelSize: Style.hud ? 28 : Style.font.title
         font.weight: Font.DemiBold
+        font.letterSpacing: Style.hud ? -0.4 : 0
       }
 
       Text {
         Layout.fillWidth: true
         text: root.media.artist
+        visible: text.length > 0
         elide: Text.ElideRight
         color: Theme.muted
-        font.family: Style.font.family
-        font.pixelSize: Style.font.body
+        font.family: Style.hud ? Style.font.accent : Style.font.family
+        font.italic: Style.hud && Style.font.accentItalic
+        font.pixelSize: Style.hud ? 17 : Style.font.body
       }
 
       Row {
@@ -124,14 +139,14 @@ Item {
           Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
-            height: 4
-            radius: 2
+            height: Style.hud ? 2 : 4
+            radius: Style.radius > 0 ? 2 : 0
             color: Theme.washStrong
 
             Rectangle {
               width: parent.width * track.fraction
               height: parent.height
-              radius: 2
+              radius: Style.radius > 0 ? 2 : 0
               color: Theme.accent
             }
           }
@@ -142,7 +157,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: 10
             height: 10
-            radius: 5
+            radius: Style.radius > 0 ? 5 : 0
             color: Theme.foreground
           }
 

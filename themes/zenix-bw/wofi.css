@@ -1,0 +1,49 @@
+* {
+  font-family: "Instrument Sans", "Inter", sans-serif;
+}
+
+window {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#input {
+  padding: 16px 22px;
+  font-family: "Instrument Sans";
+  font-stretch: condensed;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  border-bottom: 1px solid @wofi-hairline;
+}
+
+#input image {
+  color: #8e8c88;
+  margin-right: 6px;
+}
+
+#scroll {
+  padding: 0;
+}
+
+#entry {
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 0;
+  border-right: 1px solid rgba(236, 233, 225, 0.08);
+  border-bottom: 1px solid rgba(236, 233, 225, 0.08);
+}
+
+#entry:hover {
+  background-color: rgba(236, 233, 225, 0.06);
+}
+
+#entry:selected #text {
+  color: #131315;
+  font-weight: 600;
+}
+
+#text {
+  font-size: 14px;
+  margin-left: 12px;
+}

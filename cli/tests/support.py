@@ -59,6 +59,24 @@ hl.on("hyprland.start", function()
 end)
 
 return {
+\tgeneral = {
+\t\tgaps_in = 6,
+\t\tborder_size = 2,
+\t},
+\tdecoration = {
+\t\trounding = 12,
+\t\trounding_power = 2,
+\t\tshadow = {
+\t\t\tenabled = true,
+\t\t\trange = 25,
+\t\t},
+\t\tblur = {
+\t\t\tenabled = true,
+\t\t\tsize = 8,
+\t\t\tpasses = 3,
+\t\t\tvibrancy = 0.22,
+\t\t},
+\t},
 \tinput = {
 \t\tkb_layout = "us",
 \t\tfollow_mouse = 1,

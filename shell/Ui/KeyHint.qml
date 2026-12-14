@@ -18,7 +18,7 @@ Row {
     // rather than each hugging its own glyph.
     width: Math.max(18, keyText.implicitWidth + Style.gap)
     height: 16
-    radius: 4
+    radius: Style.radius > 0 ? 4 : 0
     color: Theme.elevated
 
     Text {

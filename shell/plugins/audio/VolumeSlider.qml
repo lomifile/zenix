@@ -24,7 +24,7 @@ Item {
     anchors.verticalCenter: parent.verticalCenter
     width: parent.width
     height: 4
-    radius: 2
+    radius: Style.radius > 0 ? 2 : 0
     color: Theme.elevated
 
     Rectangle {
@@ -46,7 +46,7 @@ Item {
 
     width: 12
     height: 12
-    radius: 6
+    radius: Style.radius > 0 ? 6 : 0
     anchors.verticalCenter: parent.verticalCenter
     x: (track.width * Math.max(0, Math.min(100, root.value)) / 100) - width / 2
 

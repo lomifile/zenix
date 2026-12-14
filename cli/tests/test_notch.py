@@ -87,6 +87,9 @@ class Style(unittest.TestCase):
         self.assertIn("window#waybar:not(#zenix-notch-off)", css)
         self.assertIn("background-color: transparent", css)
 
+    def test_enabled_clears_any_theme_border_on_the_empty_bar(self):
+        self.assertIn("border: none;", notch.waybar_css(on()))
+
     def test_disabled_leaves_the_bar_alone(self):
         self.assertNotIn("transparent", notch.waybar_css(off()))
 

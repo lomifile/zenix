@@ -1,9 +1,11 @@
 show=drun
 prompt=Search
 
-width=680
-height=420
+width=720
+height=264
 location=center
+columns=2
+line_wrap=word
 
 allow_images=true
 image_size=32

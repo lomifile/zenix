@@ -52,7 +52,43 @@ def nine_slice(prefix: str, width: int, height: int) -> Image.Image:
     return out
 
 
+def framed(out: Path) -> None:
+    theme = HERE / "theme-bw"
+    mono = "/usr/share/fonts/TTF/MartianMonoNerdFontMono-CondensedRegular.ttf"
+    img = Image.open(theme / "background.png").convert("RGBA")
+    draw = ImageDraw.Draw(img)
+    item, small = ImageFont.truetype(mono, 16), ImageFont.truetype(mono, 12)
+
+    left, top, width, height, row = W // 2 - 384, int(H * 0.40), 768, 214, 53
+    draw.rectangle([left, top, left + width - 1, top + height - 1],
+                   fill=(19, 19, 21, 150), outline=(230, 226, 217, 140))
+    entries = ["Manjaro Linux", "Advanced options for Manjaro Linux",
+               "Windows Boot Manager", "UEFI Firmware Settings"]
+    for i, label in enumerate(entries):
+        y = top + 1 + i * row
+        if i == 0:
+            draw.rectangle([left + 1, y, left + width - 2, y + row - 1], fill="#e6e2d9")
+        box = draw.textbbox((0, 0), label, font=item)
+        draw.text((left + 24, y + (row - (box[3] - box[1])) / 2 - box[1]), label, font=item,
+                  fill="#131315" if i == 0 else "#8e8c88")
+
+    bar = int(H * 0.65)
+    draw.rectangle([left, bar, left + width, bar + 5], fill="#26262a")
+    draw.rectangle([left, bar, left + int(width * 0.62), bar + 5], fill="#e6e2d9")
+    hint = "UP/DOWN SELECT  ·  ENTER BOOT  ·  E EDIT  ·  C SHELL"
+    hb = draw.textbbox((0, 0), hint, font=small)
+    draw.text((left + width - (hb[2] - hb[0]), bar + 20), hint, font=small, fill="#8e8c88")
+    draw.text((48, H - 48), "GRUB  ·  ZENIX-BW", font=small, fill="#6c6a67")
+
+    img.convert("RGB").save(out)
+    print(f"wrote {out} ({W}x{H})")
+
+
 def main() -> None:
+    if "--layout=framed" in sys.argv:
+        args = [a for a in sys.argv[1:] if not a.startswith("--")]
+        framed(Path(args[0] if args else "preview-bw.png"))
+        return
     img = Image.open(THEME / "background.png").convert("RGBA")
     draw = ImageDraw.Draw(img)
     f18 = ImageFont.truetype(INTER, 20)
@@ -67,7 +103,7 @@ def main() -> None:
             icon = Image.open(THEME / "icons" / f"{icon_class}.png").convert("RGBA")
             img.alpha_composite(icon, (icon_x, y + (ITEM_HEIGHT - ICON) // 2))
 
-        colour = "#ffffff" if i == SELECTED else "#98989d"
+        colour = "#ece9e1" if i == SELECTED else "#98989d"
         bbox = draw.textbbox((0, 0), label, font=f18)
         draw.text((icon_x + ICON + ICON_SPACE,
                    y + (ITEM_HEIGHT - (bbox[3] - bbox[1])) / 2 - bbox[1]),

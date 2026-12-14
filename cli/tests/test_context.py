@@ -56,6 +56,22 @@ class Run(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(cap.all, "")
 
+    def test_sudo_without_a_terminal_never_prompts(self):
+        done = subprocess.CompletedProcess(["sudo"], 1, "", "a password is required")
+        with mock.patch("zenix.context.subprocess.run", return_value=done) as runner, \
+                mock.patch("zenix.context.sys.stdin") as stdin:
+            stdin.isatty.return_value = False
+            capture(Context().run, ["sudo", "install", "a", "b"])
+        self.assertEqual(runner.call_args.args[0], ["sudo", "-n", "install", "a", "b"])
+
+    def test_sudo_from_a_terminal_may_prompt(self):
+        done = subprocess.CompletedProcess(["sudo"], 0, "", "")
+        with mock.patch("zenix.context.subprocess.run", return_value=done) as runner, \
+                mock.patch("zenix.context.sys.stdin") as stdin:
+            stdin.isatty.return_value = True
+            capture(Context().run, ["sudo", "install", "a", "b"])
+        self.assertEqual(runner.call_args.args[0], ["sudo", "install", "a", "b"])
+
     def test_missing_binary_warns_and_returns_127(self):
         with mock.patch("zenix.context.subprocess.run", side_effect=FileNotFoundError):
             code, cap = capture(Context().run, ["nope", "--x"])

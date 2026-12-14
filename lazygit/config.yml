@@ -33,32 +33,32 @@ gui:
   # apart, and every inactive element stays comfortably legible.
   theme:
     activeBorderColor:
-      - '#89b4fa'
+      - '#e6e2d9'
       - bold
     inactiveBorderColor:
-      - '#bac2de'
+      - '#2b2b30'
     searchingActiveBorderColor:
-      - '#fab387'
+      - '#a7bfc9'
       - bold
     optionsTextColor:
-      - '#bac2de'
+      - '#8e8c88'
     # The palette's own selection colour: a quiet fill, not a saturated bar.
     selectedLineBgColor:
-      - '#45475a'
+      - '#2b2b30'
     inactiveViewSelectedLineBgColor:
-      - '#313244'
+      - '#1f1f23'
     cherryPickedCommitFgColor:
-      - '#1e1e2e'
+      - '#131315'
     cherryPickedCommitBgColor:
-      - '#b4befe'
+      - '#bfb4cf'
     markedBaseCommitFgColor:
-      - '#1e1e2e'
+      - '#131315'
     markedBaseCommitBgColor:
-      - '#f9e2af'
+      - '#d4c6a5'
     unstagedChangesColor:
-      - '#f38ba8'
+      - '#d2acaa'
     defaultFgColor:
-      - '#cdd6f4'
+      - '#d6d3cc'
     authorColors: {}
     branchColorPatterns: {}
   commitLength:
@@ -67,12 +67,12 @@ gui:
   showFileTree: true
   showRootItemInFileTree: true
   showNumstatInFilesView: false
-  showRandomTip: true
-  showCommandLog: true
+  showRandomTip: false
+  showCommandLog: false
   showBottomLine: true
-  showPanelJumps: true
+  showPanelJumps: false
   showIcons: false
-  nerdFontsVersion: ""
+  nerdFontsVersion: "3"
   showFileIcons: true
   commitAuthorShortLength: 2
   commitAuthorLongLength: 17
@@ -82,8 +82,8 @@ gui:
   commandLogSize: 8
   splitDiff: auto
   screenMode: normal
-  border: rounded
-  animateExplosion: true
+  border: single
+  animateExplosion: false
   portraitMode: auto
   filterMode: substring
   spinner:

@@ -9,6 +9,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Effects
 
 Rectangle {
     id: root
@@ -45,6 +46,17 @@ Rectangle {
         readonly property var    fonts:     [config.fontFamily || "SF Pro Display",
                                              config.fallbackFontFamily || "Inter",
                                              "Noto Sans", "sans-serif"]
+        readonly property bool   panel:     config.layout === "panel"
+        readonly property int    radius:    parseInt(config.radius || "-1")
+        readonly property int    panelWidth: parseInt(config.panelWidth || "480")
+        readonly property string display:   config.displayFontFamily || fonts[0]
+        readonly property int    displayStretch: parseInt(config.displayStretch || "100")
+        readonly property string accentFont: config.accentFontFamily || fonts[0]
+        readonly property bool   accentItalic: config.accentItalic === "true"
+        readonly property string mono:      config.monoFontFamily || fonts[0]
+        readonly property color  edge:      config.edgeColor || washStrong
+        readonly property color  tint:      config.panelTint || "#80060606"
+        function r(value) { return radius < 0 ? value : radius }
     }
 
     // ------------------------------------------------------------ background
@@ -58,10 +70,144 @@ Rectangle {
         visible: status === Image.Ready
     }
 
+    MultiEffect {
+        anchors.fill: parent
+        source: wallpaper
+        visible: cfg.panel && wallpaper.visible
+        saturation: -1
+        contrast: 0.1
+    }
+
     Rectangle {
         anchors.fill: parent
         color: cfg.bg
         opacity: wallpaper.visible ? cfg.dimming : 1.0
+    }
+
+    Item {
+        id: panel
+        visible: cfg.panel
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: cfg.panelWidth
+        clip: true
+
+        MultiEffect {
+            width: root.width
+            height: root.height
+            source: wallpaper
+            visible: wallpaper.visible
+            blurEnabled: true
+            blurMax: 64
+            blur: 1.0
+            saturation: -1
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: cfg.tint
+        }
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: Math.round(parent.height * 0.35)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#17ffffff" }
+                GradientStop { position: 1.0; color: "#00ffffff" }
+            }
+        }
+
+        Rectangle {
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: 1
+            color: cfg.edge
+        }
+
+        RowLayout {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.leftMargin: 28
+            anchors.rightMargin: 28
+            height: 48
+
+            Text {
+                text: "ZENIX"
+                color: cfg.fg
+                font.family: cfg.mono
+                font.pixelSize: 11
+                font.weight: Font.DemiBold
+                font.letterSpacing: 2.4
+            }
+            Item { Layout.fillWidth: true }
+            Text {
+                text: sddm.hostName.toUpperCase()
+                color: cfg.dim
+                font.family: cfg.mono
+                font.pixelSize: 11
+                font.letterSpacing: 0.9
+            }
+        }
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            y: 48
+            height: 1
+            color: cfg.washBorder
+        }
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 48
+            height: 1
+            color: cfg.washBorder
+        }
+
+        ColumnLayout {
+            id: greeting
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.leftMargin: 40
+            anchors.rightMargin: 40
+            anchors.topMargin: 112
+            spacing: 6
+
+            Text {
+                text: "WELCOME BACK"
+                color: cfg.dim
+                font.family: cfg.mono
+                font.pixelSize: 11
+                font.letterSpacing: 0.9
+            }
+            Text {
+                Layout.fillWidth: true
+                text: userBox.currentText
+                color: cfg.fg
+                elide: Text.ElideRight
+                font.family: cfg.display
+                font.variableAxes: ({ "wdth": cfg.displayStretch })
+                font.pixelSize: 88
+                font.weight: Font.DemiBold
+                font.letterSpacing: -2
+            }
+            Text {
+                visible: sddm.hostName !== ""
+                text: "on " + sddm.hostName
+                color: cfg.dim
+                font.family: cfg.accentFont
+                font.italic: cfg.accentItalic
+                font.pixelSize: 26
+            }
+        }
     }
 
     // ---------------------------------------------------------------- clock
@@ -84,21 +230,23 @@ Rectangle {
         spacing: 4
 
         Text {
-            Layout.alignment: Qt.AlignHCenter
+            Layout.alignment: cfg.panel ? Qt.AlignRight : Qt.AlignHCenter
             text: Qt.formatDateTime(ticker.now, "HH:mm")
             color: cfg.fg
-            font.family: cfg.fonts[0]
+            font.family: cfg.display
+            font.variableAxes: ({ "wdth": cfg.displayStretch })
             font.pixelSize: cfg.clockSize
             font.weight: Font.DemiBold
             renderType: Text.NativeRendering
         }
 
         Text {
-            Layout.alignment: Qt.AlignHCenter
-            text: Qt.formatDateTime(ticker.now, "dddd, dd MMMM")
-            color: cfg.dim
-            font.family: cfg.fonts[0]
-            font.pixelSize: 20
+            Layout.alignment: cfg.panel ? Qt.AlignRight : Qt.AlignHCenter
+            text: Qt.formatDateTime(ticker.now, cfg.panel ? "dddd, d MMMM" : "dddd, dd MMMM")
+            color: cfg.panel ? cfg.fg : cfg.dim
+            font.family: cfg.accentFont
+            font.italic: cfg.accentItalic
+            font.pixelSize: cfg.panel ? 30 : 20
             renderType: Text.NativeRendering
         }
     }
@@ -107,14 +255,16 @@ Rectangle {
 
     ColumnLayout {
         id: form
-        anchors.centerIn: parent
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: Math.round(root.height * 0.08)
-        spacing: 14
-        width: 320
+        spacing: cfg.panel ? 0 : 14
+        width: cfg.panel ? cfg.panelWidth - 80 : 320
 
         // Avatar: the user's initial on a translucent disc. Drawing it beats
         // reading userModel's icon role, which is often missing or 1:1 tiny.
         Rectangle {
+            visible: !cfg.panel
             Layout.alignment: Qt.AlignHCenter
             width: 88; height: 88
             radius: width / 2
@@ -137,7 +287,7 @@ Rectangle {
         // when there are several.
         Text {
             Layout.alignment: Qt.AlignHCenter
-            visible: userModel.count <= 1
+            visible: userModel.count <= 1 && !cfg.panel
             text: userBox.currentText
             color: cfg.fg
             font.family: cfg.fonts[0]
@@ -148,7 +298,8 @@ Rectangle {
         ThemedCombo {
             id: userBox
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: 220
+            Layout.preferredWidth: cfg.panel ? form.width : 220
+            Layout.preferredHeight: cfg.panel ? 40 : 30
             visible: userModel.count > 1
             model: userModel
             textRole: "name"
@@ -156,18 +307,33 @@ Rectangle {
             fg: cfg.fg; dim: cfg.dim; accent: cfg.accent
             popupColor: cfg.popup; washSoft: cfg.washSoft
             washHover: cfg.washHover; washBorder: cfg.washBorder
-            fontFamily: cfg.fonts[0]
+            fontFamily: cfg.panel ? cfg.mono : cfg.fonts[0]
+            radius: cfg.radius
+            onAccent: cfg.panel ? cfg.bg : cfg.fg
         }
 
         // Password
         Rectangle {
             id: field
             Layout.alignment: Qt.AlignHCenter
-            width: 300; height: 46
-            radius: 10
-            color: cfg.washSoft
-            border.width: 2
-            border.color: password.activeFocus ? cfg.accent : cfg.washHover
+            Layout.preferredWidth: cfg.panel ? form.width : 300
+            Layout.preferredHeight: cfg.panel ? 56 : 46
+            radius: cfg.r(10)
+            color: cfg.panel ? "#59000000" : cfg.washSoft
+            border.width: cfg.panel ? 1 : 2
+            border.color: cfg.panel ? cfg.edge : (password.activeFocus ? cfg.accent : cfg.washHover)
+
+            Text {
+                visible: cfg.panel
+                anchors.left: parent.left
+                anchors.leftMargin: 16
+                anchors.verticalCenter: parent.verticalCenter
+                text: "PASS"
+                color: cfg.dim
+                font.family: cfg.mono
+                font.pixelSize: 11
+                font.letterSpacing: 0.9
+            }
 
             Behavior on border.color { ColorAnimation { duration: 120 } }
 
@@ -178,8 +344,8 @@ Rectangle {
             TextInput {
                 id: password
                 anchors.fill: parent
-                anchors.leftMargin: 14
-                anchors.rightMargin: 44
+                anchors.leftMargin: cfg.panel ? 70 : 14
+                anchors.rightMargin: cfg.panel ? 88 : 44
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: TextInput.Password
                 passwordCharacter: "•"
@@ -203,20 +369,22 @@ Rectangle {
             // Submit arrow, mirroring macOS
             Rectangle {
                 anchors.right: parent.right
-                anchors.rightMargin: 6
+                anchors.rightMargin: cfg.panel ? 10 : 6
                 anchors.verticalCenter: parent.verticalCenter
-                width: 32; height: 32
-                radius: width / 2
-                color: password.text.length > 0 ? cfg.accent : cfg.wash
+                width: cfg.panel ? 68 : 32; height: cfg.panel ? 30 : 32
+                radius: cfg.r(width / 2)
+                color: cfg.panel ? cfg.fg : (password.text.length > 0 ? cfg.accent : cfg.wash)
                 visible: !busy.running
 
                 Behavior on color { ColorAnimation { duration: 120 } }
 
                 Text {
                     anchors.centerIn: parent
-                    text: "→"
-                    color: cfg.fg
-                    font.pixelSize: 17
+                    text: cfg.panel ? "ENTER" : "→"
+                    color: cfg.panel ? cfg.bg : cfg.fg
+                    font.family: cfg.panel ? cfg.mono : cfg.fonts[0]
+                    font.pixelSize: cfg.panel ? 11 : 17
+                    font.letterSpacing: cfg.panel ? 0.9 : 0
                 }
 
                 MouseArea {
@@ -239,8 +407,9 @@ Rectangle {
         Text {
             id: message
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: 300
-            horizontalAlignment: Text.AlignHCenter
+            Layout.preferredWidth: cfg.panel ? form.width : 300
+            Layout.topMargin: cfg.panel ? 10 : 0
+            horizontalAlignment: cfg.panel ? Text.AlignLeft : Text.AlignHCenter
             wrapMode: Text.WordWrap
             text: root.errorText !== "" ? root.errorText
                   : (keyboard.capsLock ? "Caps Lock is on" : "")
@@ -253,53 +422,83 @@ Rectangle {
     // ------------------------------------------------------------ bottom bar
 
     RowLayout {
+        id: sessionRow
         anchors.left: parent.left
         anchors.bottom: parent.bottom
         anchors.margins: 28
         spacing: 10
 
         Text {
-            text: "Session"
+            text: cfg.panel ? "SESSION" : "Session"
             color: cfg.dim
-            font.family: cfg.fonts[0]
-            font.pixelSize: 13
+            font.family: cfg.panel ? cfg.mono : cfg.fonts[0]
+            font.pixelSize: cfg.panel ? 11 : 13
+            font.letterSpacing: cfg.panel ? 0.9 : 0
         }
 
         ThemedCombo {
             id: sessionBox
+            Layout.fillWidth: cfg.panel
             Layout.preferredWidth: 200
+            Layout.preferredHeight: cfg.panel ? 40 : 30
             model: sessionModel
             textRole: "name"
             currentIndex: sessionModel.lastIndex
             fg: cfg.fg; dim: cfg.dim; accent: cfg.accent
             popupColor: cfg.popup; washSoft: cfg.washSoft
             washHover: cfg.washHover; washBorder: cfg.washBorder
-            fontFamily: cfg.fonts[0]
+            fontFamily: cfg.panel ? cfg.mono : cfg.fonts[0]
+            radius: cfg.radius
+            onAccent: cfg.panel ? cfg.bg : cfg.fg
         }
     }
 
     RowLayout {
+        id: powerRow
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 28
-        spacing: 22
+        spacing: cfg.panel ? 0 : 22
 
         // Word labels rather than glyphs: no icon font to go missing, and the
         // macOS login screen spells them out too.
         Repeater {
             model: [
-                { label: "Sleep",     enabled: sddm.canSuspend,  action: "suspend"  },
-                { label: "Restart",   enabled: sddm.canReboot,   action: "reboot"   },
-                { label: "Shut Down", enabled: sddm.canPowerOff, action: "poweroff" }
+                { label: "Sleep",     panelLabel: "SUSPEND",   enabled: sddm.canSuspend,  action: "suspend"  },
+                { label: "Restart",   panelLabel: "REBOOT",    enabled: sddm.canReboot,   action: "reboot"   },
+                { label: "Shut Down", panelLabel: "POWER OFF", enabled: sddm.canPowerOff, action: "poweroff" }
             ]
 
             delegate: Text {
                 required property var modelData
                 visible: modelData.enabled
-                text: modelData.label
-                color: hover.hovered ? cfg.fg : cfg.dim
-                font.family: cfg.fonts[0]
-                font.pixelSize: 13
+                text: cfg.panel ? modelData.panelLabel : modelData.label
+                color: cfg.panel ? (hover.hovered ? cfg.bg : cfg.fg) : (hover.hovered ? cfg.fg : cfg.dim)
+                font.family: cfg.panel ? cfg.mono : cfg.fonts[0]
+                font.pixelSize: cfg.panel ? 11 : 13
+                font.letterSpacing: cfg.panel ? 0.9 : 0
+                Layout.fillWidth: cfg.panel
+                Layout.preferredWidth: cfg.panel ? 1 : implicitWidth
+                Layout.preferredHeight: cfg.panel ? 48 : implicitHeight
+                horizontalAlignment: cfg.panel ? Text.AlignHCenter : Text.AlignLeft
+                verticalAlignment: Text.AlignVCenter
+
+                Rectangle {
+                    visible: cfg.panel
+                    anchors.fill: parent
+                    z: -1
+                    color: hover.hovered ? cfg.fg : "transparent"
+                    border.width: 0
+                }
+
+                Rectangle {
+                    visible: cfg.panel
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    width: 1
+                    color: cfg.washBorder
+                }
 
                 Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -351,6 +550,59 @@ Rectangle {
         NumberAnimation { target: nudge; property: "x"; to: -8; duration: 45 }
         NumberAnimation { target: nudge; property: "x"; to:  8; duration: 45 }
         NumberAnimation { target: nudge; property: "x"; to:  0; duration: 45 }
+    }
+
+    states: State {
+        name: "panel"
+        when: cfg.panel
+
+        AnchorChanges {
+            target: clock
+            anchors.horizontalCenter: undefined
+            anchors.top: undefined
+            anchors.right: root.right
+            anchors.bottom: root.bottom
+        }
+        PropertyChanges {
+            clock.anchors.rightMargin: 56
+            clock.anchors.bottomMargin: 48
+        }
+
+        AnchorChanges {
+            target: form
+            anchors.horizontalCenter: undefined
+            anchors.verticalCenter: undefined
+            anchors.left: panel.left
+            anchors.top: panel.top
+        }
+        PropertyChanges {
+            form.anchors.verticalCenterOffset: 0
+            form.anchors.leftMargin: 40
+            form.anchors.topMargin: 112 + 190
+        }
+
+        AnchorChanges {
+            target: sessionRow
+            anchors.bottom: undefined
+            anchors.left: panel.left
+            anchors.top: form.bottom
+        }
+        PropertyChanges {
+            sessionRow.width: cfg.panelWidth - 80
+            sessionRow.anchors.margins: 0
+            sessionRow.anchors.leftMargin: 40
+            sessionRow.anchors.topMargin: 14
+        }
+
+        AnchorChanges {
+            target: powerRow
+            anchors.right: undefined
+            anchors.left: panel.left
+        }
+        PropertyChanges {
+            powerRow.width: cfg.panelWidth - 1
+            powerRow.anchors.margins: 0
+        }
     }
 
     Component.onCompleted: password.forceActiveFocus()

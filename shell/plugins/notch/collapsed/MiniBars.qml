@@ -36,7 +36,7 @@ Row {
       readonly property real level: root.media.playing && index < root.levels.length ? root.levels[index] : 0.15
       y: root.barHeight - height
       width: 2.5
-      radius: 1.25
+      radius: Style.radius > 0 ? 1.25 : 0
       height: Math.max(2, level * root.barHeight)
       color: Theme.accent
       Behavior on height { NumberAnimation { duration: 90 } }

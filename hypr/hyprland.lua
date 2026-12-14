@@ -144,7 +144,7 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 -- here; GTK4/libadwaita and the portal-based apps (Chromium, Electron) read
 -- the gsettings color-scheme set below instead. Qt gets its dark palette
 -- from qt6ct.conf, installed alongside QT_QPA_PLATFORMTHEME above.
-hl.env("GTK_THEME", "catppuccin-mocha-blue-standard+default")
+hl.env("GTK_THEME", "Adwaita:dark")
 
 hl.on("hyprland.start", function()
 	refresh_displays()
@@ -160,18 +160,18 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("wl-paste --type text --watch cliphist store")
 	hl.exec_cmd("wl-paste --type image --watch cliphist store")
 	hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme prefer-dark")
-	hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme catppuccin-mocha-blue-standard+default")
+	hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark")
 	hl.exec_cmd("gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark")
 end)
 
 -- >>> zenix theme <<<
 local c = {
-	border_active_1 = "rgba(89b4facc)",
-	border_active_2 = "rgba(74c7eccc)",
-	border_inactive = "rgba(313244ff)",
-	group_active = "rgba(b4befecc)",
-	group_inactive = "rgba(313244ff)",
-	shadow = 0x4011111b,
+	border_active_1 = "rgba(ece9e18c)",
+	border_active_2 = "rgba(ece9e18c)",
+	border_inactive = "rgba(ece9e138)",
+	group_active = "rgba(e6e2d9ff)",
+	group_inactive = "rgba(ece9e138)",
+	shadow = 0x66000000,
 }
 -- >>> end zenix theme <<<
 
@@ -179,7 +179,7 @@ hl.config({
 	general = {
 		gaps_in = 6,
 		gaps_out = { top = 8, right = 8, bottom = 8, left = 8 },
-		border_size = 2,
+		border_size = 1,
 		col = {
 			active_border = { colors = { c.border_active_1, c.border_active_2 }, angle = 45 },
 			inactive_border = c.border_inactive,
@@ -190,7 +190,7 @@ hl.config({
 	},
 
 	decoration = {
-		rounding = 12,
+		rounding = 0,
 		rounding_power = 2,
 		active_opacity = 1.0,
 		inactive_opacity = 0.96,
@@ -202,9 +202,9 @@ hl.config({
 		},
 		blur = {
 			enabled = true,
-			size = 8,
+			size = 10,
 			passes = 3,
-			vibrancy = 0.22,
+			vibrancy = 0,
 		},
 	},
 

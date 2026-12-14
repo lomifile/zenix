@@ -16,9 +16,29 @@ Rectangle {
 
   signal activated()
 
-  height: 28
+  readonly property bool inverted: false
+
+  height: Style.hud ? 32 : 28
   radius: Style.rowRadius
-  color: highlighted ? Theme.selection : (hover.hovered ? Theme.wash : "transparent")
+  color: highlighted ? (Style.hud ? Theme.wash : Theme.selection) : (hover.hovered ? Theme.wash : "transparent")
+
+  Rectangle {
+    visible: Style.hud && root.highlighted
+    anchors.left: parent.left
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    width: 2
+    color: Theme.accent
+  }
+
+  Rectangle {
+    visible: Style.hud
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 1
+    color: Theme.separator
+  }
 
   RowLayout {
     anchors.fill: parent
@@ -30,7 +50,7 @@ Rectangle {
       Layout.preferredWidth: 18
       horizontalAlignment: Text.AlignHCenter
       text: root.glyph
-      color: root.glyphColor
+      color: root.inverted ? Theme.accentForeground : root.glyphColor
       font.family: Style.font.mono
       font.pixelSize: 15
     }
@@ -39,17 +59,18 @@ Rectangle {
       Layout.fillWidth: true
       text: root.title
       elide: Text.ElideRight
-      color: Theme.foreground
+      color: root.inverted ? Theme.accentForeground : Theme.foreground
       font.family: Style.font.family
       font.pixelSize: Style.font.body
       font.weight: root.highlighted ? Font.DemiBold : Font.Normal
     }
 
     Text {
-      text: root.busy ? "…" : root.trailing
-      color: root.busy ? Theme.accent : root.trailingColor
-      font.family: Style.font.family
+      text: root.busy ? "…" : (Style.hud ? root.trailing.toUpperCase() : root.trailing)
+      color: root.inverted ? Theme.accentForeground : (root.busy ? Theme.accent : root.trailingColor)
+      font.family: Style.hud ? Style.font.mono : Style.font.family
       font.pixelSize: Style.font.small
+      font.letterSpacing: Style.hud ? 0.9 : 0
     }
   }
 

@@ -178,8 +178,9 @@ Scope {
       anchors.horizontalCenter: parent.horizontalCenter
 
       shoulder: root.shoulder
-      radius: root.expanded ? Style.radius + 8 : Style.radius
+      radius: root.expanded && Style.radius > 0 ? Style.radius + 8 : Style.radius
       fill: Theme.surface
+      stroke: Style.hud ? Theme.border : "transparent"
       bodyWidth: root.target.width
       bodyHeight: root.target.height
 
@@ -292,6 +293,8 @@ Scope {
             low: root.notch.battery.low
             clockFormat: root.notch.clock.format
             dateFormat: root.notch.clock.dateFormat
+            showWorkspaces: root.notch.absorb.indexOf("hyprland/workspaces") !== -1
+            showBattery: root.notch.absorb.indexOf("custom/battery") !== -1
           }
 
           HudActivity {
@@ -319,13 +322,14 @@ Scope {
         Item {
           id: expandedLayer
           anchors.fill: parent
-          anchors.margins: Style.gapWide
+          anchors.margins: Style.hud ? 1 : Style.gapWide
           opacity: root.expanded ? 1 : 0
           visible: opacity > 0
           Behavior on opacity { NumberAnimation { duration: Style.normal } }
 
           NotificationPeek {
             anchors.fill: parent
+            anchors.margins: Style.hud ? Style.gapWide : 0
             visible: root.peekHeld
             detailed: true
             notification: root.peek ? root.peek.notification : null
@@ -349,7 +353,10 @@ Scope {
             anchors.right: parent.right
             anchors.top: strip.bottom
             anchors.bottom: parent.bottom
-            anchors.topMargin: Style.gap
+            anchors.topMargin: Style.hud ? Style.gapWide : Style.gap
+            anchors.leftMargin: Style.hud ? Style.gapWide : 0
+            anchors.rightMargin: Style.hud ? Style.gapWide : 0
+            anchors.bottomMargin: Style.hud ? Style.gapWide : 0
             visible: !root.peekHeld
 
             HomeTab {

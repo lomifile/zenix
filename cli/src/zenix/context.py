@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from zenix.console import dim, warn
@@ -61,6 +62,8 @@ class Context:
         if self.dry_run:
             dim("$ " + " ".join(cmd))
             return 0
+        if cmd[:1] == ["sudo"] and not sys.stdin.isatty():
+            cmd = ["sudo", "-n", *cmd[1:]]
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True,
                                   env={**os.environ, **env} if env else None)

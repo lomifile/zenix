@@ -25,7 +25,7 @@
   },
 
   "clock": {
-    "format": "{:%a %d %b   %H:%M}",
+    "format": "<span font_family='Instrument Sans' stretch='condensed' weight='600' size='13pt' letter_spacing='-200'>{0:%H:%M}</span>   <span font_family='Instrument Serif' style='italic' weight='400' size='12pt' letter_spacing='0'>{0:%B %d}</span>",
     "interval": 30,
     "tooltip-format": "<span size='x-large' weight='bold'>{:%B %Y}</span>\n\n<tt>{calendar}</tt>",
     "calendar": {
@@ -34,11 +34,11 @@
       "weeks-pos": "left",
       "on-scroll": 1,
       "format": {
-        "months": "<span color='#cdd6f4'><b>{}</b></span>",
-        "days": "<span color='#cdd6f4'>{}</span>",
-        "weeks": "<span color='#7f849c'>W{}</span>",
-        "weekdays": "<span color='#7f849c'><b>{}</b></span>",
-        "today": "<span color='#89b4fa'><b>{}</b></span>"
+        "months": "<span color='#e6e2d9'><b>{}</b></span>",
+        "days": "<span color='#e6e2d9'>{}</span>",
+        "weeks": "<span color='#8e8c88'>W{}</span>",
+        "weekdays": "<span color='#8e8c88'><b>{}</b></span>",
+        "today": "<span color='#ece9e1'><b>{}</b></span>"
       }
     },
     // Spelled out rather than a bare `zenix-shell`: waybar inherits the

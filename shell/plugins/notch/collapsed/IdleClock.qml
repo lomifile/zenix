@@ -22,7 +22,8 @@ Item {
     anchors.centerIn: parent
     text: Qt.formatTime(clock.date, root.format)
     color: Theme.foreground
-    font.family: Style.font.family
+    font.family: Style.font.display
+    font.variableAxes: ({ "wdth": Style.font.displayStretch })
     font.pixelSize: root.pixelSize
     font.weight: Font.DemiBold
   }

@@ -34,10 +34,10 @@ Item {
     width: parent.width
     implicitHeight: layout.implicitHeight + Style.pad * 2
 
-    radius: 18
+    radius: Style.radius > 0 ? 18 : 0
     color: Theme.background
     border.width: Style.border
-    border.color: Theme.border
+    border.color: Style.hud ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.55) : Theme.border
 
     opacity: card.shown ? 1 : 0
     scale: card.shown ? 1 : 0.94
@@ -78,7 +78,7 @@ Item {
         Layout.alignment: Qt.AlignTop
         implicitWidth: 38
         implicitHeight: 38
-        radius: 9
+        radius: Style.radius > 0 ? 9 : 0
         color: card.iconSource.length > 0 ? "transparent" : Theme.elevated
 
         IconImage {
@@ -93,8 +93,9 @@ Item {
           visible: card.iconSource.length === 0
           text: card.service.label(card.notification).charAt(0).toUpperCase()
           color: Theme.muted
-          font.family: Style.font.family
-          font.pixelSize: Style.font.title
+          font.family: Style.hud ? Style.font.display : Style.font.family
+          font.variableAxes: Style.hud ? ({ "wdth": Style.font.displayStretch }) : ({})
+          font.pixelSize: Style.hud ? Style.font.title + 4 : Style.font.title
           font.weight: Font.DemiBold
         }
       }
@@ -109,19 +110,21 @@ Item {
           spacing: Style.gap
 
           Text {
-            text: card.service.label(card.notification)
+            text: Style.hud ? card.service.label(card.notification).toUpperCase() : card.service.label(card.notification)
             color: Theme.muted
-            font.family: Style.font.family
+            font.family: Style.hud ? Style.font.mono : Style.font.family
             font.pixelSize: Style.font.small
+            font.letterSpacing: Style.hud ? 0.9 : 0
             elide: Text.ElideRight
             Layout.fillWidth: true
           }
 
           Text {
-            text: card.service.relativeTime(card.notification)
+            text: Style.hud ? card.service.relativeTime(card.notification).toUpperCase() : card.service.relativeTime(card.notification)
             color: Theme.faint
-            font.family: Style.font.family
+            font.family: Style.hud ? Style.font.mono : Style.font.family
             font.pixelSize: Style.font.small
+            font.letterSpacing: Style.hud ? 0.9 : 0
           }
         }
 
@@ -129,8 +132,9 @@ Item {
           visible: text.length > 0
           text: card.notification.summary
           color: Theme.foreground
-          font.family: Style.font.family
-          font.pixelSize: Style.font.body
+          font.family: Style.hud ? Style.font.display : Style.font.family
+          font.variableAxes: Style.hud ? ({ "wdth": Style.font.displayStretch }) : ({})
+          font.pixelSize: Style.hud ? Style.font.title + 3 : Style.font.body
           font.weight: Font.DemiBold
           wrapMode: Text.Wrap
           maximumLineCount: 2
@@ -166,7 +170,7 @@ Item {
 
               implicitWidth: actionLabel.implicitWidth + Style.gapWide * 2
               implicitHeight: 24
-              radius: 12
+              radius: Style.radius > 0 ? 12 : 0
               color: actionHover.hovered ? Theme.washHover : Theme.elevated
 
               Behavior on color {
@@ -184,10 +188,11 @@ Item {
               Text {
                 id: actionLabel
                 anchors.centerIn: parent
-                text: modelData.text
+                text: Style.hud ? modelData.text.toUpperCase() : modelData.text
                 color: Theme.foreground
-                font.family: Style.font.family
+                font.family: Style.hud ? Style.font.mono : Style.font.family
                 font.pixelSize: Style.font.small
+                font.letterSpacing: Style.hud ? 0.9 : 0
               }
             }
           }
@@ -205,7 +210,7 @@ Item {
 
       width: 20
       height: 20
-      radius: 10
+      radius: Style.radius > 0 ? 10 : 0
 
       color: closeHover.hovered ? Theme.washBold : Theme.washBorder
       border.width: Style.border

@@ -17,7 +17,7 @@ Rectangle {
 
   implicitWidth: 96
   implicitHeight: 96
-  radius: 18
+  radius: Style.radius > 0 ? 18 : 0
 
   color: selected ? Theme.wash : (hover.hovered ? Theme.washFaint : "transparent")
   border.width: selected ? 1 : 0

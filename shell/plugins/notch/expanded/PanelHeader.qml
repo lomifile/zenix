@@ -35,19 +35,21 @@ RowLayout {
       text: root.title
       elide: Text.ElideRight
       color: Theme.foreground
-      font.family: Style.font.family
-      font.pixelSize: Style.font.body
+      font.family: Style.hud ? Style.font.display : Style.font.family
+      font.variableAxes: Style.hud ? ({ "wdth": Style.font.displayStretch }) : ({})
+      font.pixelSize: Style.hud ? 22 : Style.font.body
       font.weight: Font.DemiBold
     }
 
     Text {
       width: parent.width
-      text: root.subtitle
+      text: Style.hud ? root.subtitle.toUpperCase() : root.subtitle
       elide: Text.ElideRight
       visible: text.length > 0
       color: Theme.muted
-      font.family: Style.font.family
+      font.family: Style.hud ? Style.font.mono : Style.font.family
       font.pixelSize: Style.font.small
+      font.letterSpacing: Style.hud ? 0.9 : 0
     }
   }
 

@@ -235,7 +235,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 34
                 height: 18
-                radius: 9
+                radius: Style.radius > 0 ? 9 : 0
                 color: row.modelData.on ? Theme.accent : Theme.washStrong
 
                 Rectangle {
@@ -243,7 +243,7 @@ Item {
                   anchors.verticalCenter: parent.verticalCenter
                   width: 14
                   height: 14
-                  radius: 7
+                  radius: Style.radius > 0 ? 7 : 0
                   color: row.modelData.on ? Theme.accentForeground : Theme.muted
                   Behavior on x { NumberAnimation { duration: Style.fast } }
                 }

@@ -35,7 +35,7 @@ Item {
 
             width: Math.max(18, chip.implicitWidth + Style.gap)
             height: 17
-            radius: 4
+            radius: Style.radius > 0 ? 4 : 0
             color: Theme.elevated
             border.width: Style.border
             border.color: Theme.separator

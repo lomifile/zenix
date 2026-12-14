@@ -1,20 +1,20 @@
 @import url("zenix-notch.css");
 
 /* >>> zenix theme <<< */
-@define-color bar-bg rgba(30, 30, 46, 0.7);
-@define-color fg #cdd6f4;
-@define-color muted #a6adc8;
-@define-color grey #7f849c;
-@define-color accent #89b4fa;
-@define-color on-accent #11111b;
-@define-color good #a6e3a1;
-@define-color warn #fab387;
-@define-color bad #f38ba8;
-@define-color pill-bg rgba(30, 30, 46, 0.55);
-@define-color pill-border rgba(205, 214, 244, 0.08);
-@define-color hover rgba(205, 214, 244, 0.1);
-@define-color tooltip-bg rgba(30, 30, 46, 0.96);
-@define-color tooltip-border rgba(205, 214, 244, 0.1);
+@define-color bar-bg rgba(12, 12, 14, 0.7);
+@define-color fg #e6e2d9;
+@define-color muted #a3a09a;
+@define-color grey #8e8c88;
+@define-color accent #e6e2d9;
+@define-color on-accent #131315;
+@define-color good #e6e2d9;
+@define-color warn #bdbab3;
+@define-color bad #ece9e1;
+@define-color pill-bg rgba(19, 19, 21, 0.42);
+@define-color pill-border rgba(236, 233, 225, 0.16);
+@define-color hover rgba(236, 233, 225, 0.12);
+@define-color tooltip-bg rgba(19, 19, 21, 0.96);
+@define-color tooltip-border rgba(236, 233, 225, 0.55);
 /* >>> end zenix theme <<< */
 
 * {
@@ -156,3 +156,90 @@ tooltip label {
 
 #custom-notch.on  { color: @accent; }
 #custom-notch.off { color: @grey; }
+
+/* >>> zenix style <<< */
+* {
+    font-family: "MartianMono Nerd Font Mono", "JetBrainsMono Nerd Font", monospace;
+    font-stretch: condensed;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+}
+
+window#waybar {
+    background-color: @bar-bg;
+    border-bottom: 1px solid rgba(236, 233, 225, 0.16);
+    box-shadow: inset 0 -1px rgba(236, 233, 225, 0.05);
+}
+
+.modules-left,
+.modules-right {
+    padding: 0;
+}
+
+#workspaces button,
+#workspaces button:hover {
+    margin: 0;
+    padding: 0 12px;
+    border-radius: 0;
+    border-right: 1px solid rgba(236, 233, 225, 0.10);
+}
+
+#workspaces button.active {
+    background: @accent;
+    color: @on-accent;
+    box-shadow: none;
+    font-weight: 600;
+}
+
+#window {
+    font-weight: 400;
+    color: @muted;
+}
+
+#clock {
+    margin: 0;
+    padding: 0 18px;
+    border-radius: 0;
+    background: #0c0c0e;
+    border-left: 1px solid rgba(236, 233, 225, 0.22);
+    border-right: 1px solid rgba(236, 233, 225, 0.22);
+    font-family: "Instrument Sans";
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+#custom-cpu,
+#custom-memory,
+#custom-volume,
+#custom-battery,
+#custom-agenda,
+#custom-notch,
+#language,
+#network,
+#bluetooth {
+    margin: 0;
+    padding: 0 12px;
+    border-radius: 0;
+    border-left: 1px solid rgba(236, 233, 225, 0.10);
+    font-family: "MartianMono Nerd Font Mono", "JetBrainsMono Nerd Font", monospace;
+    color: @fg;
+}
+
+#custom-agenda.has-events,
+#custom-notch.on,
+#bluetooth {
+    color: @fg;
+}
+
+#custom-agenda.error {
+    background: @fg;
+    color: @on-accent;
+}
+
+tooltip {
+    border-radius: 0;
+    border: 1px solid @tooltip-border;
+}
+/* >>> end zenix style <<< */
