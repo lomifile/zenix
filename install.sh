@@ -27,7 +27,10 @@ AUR_EXTRA=()
 # Set by install_aur_helper: whichever of yay/paru we end up driving.
 AUR_HELPER=
 zenix_config() {
-  command -v python3 >/dev/null || { printf '%s' "$2"; return; }
+  command -v python3 >/dev/null || {
+    printf '%s' "$2"
+    return
+  }
   python3 - "$REPO/zenix.json" "$CONFIG/zenix/config.json" "$1" "$2" <<'PY'
 import json, sys
 def load(p):
@@ -57,20 +60,29 @@ THEME_NAME="$(zenix_config theme "catppuccin-mocha")"
 # ---------------------------------------------------------------- output ----
 
 if [[ -t 1 ]]; then
-  B=$'\e[1m'; DIM=$'\e[2m'; RED=$'\e[31m'; GRN=$'\e[32m'; YLW=$'\e[33m'; BLU=$'\e[34m'; N=$'\e[0m'
+  B=$'\e[1m'
+  DIM=$'\e[2m'
+  RED=$'\e[31m'
+  GRN=$'\e[32m'
+  YLW=$'\e[33m'
+  BLU=$'\e[34m'
+  N=$'\e[0m'
 else
   B= DIM= RED= GRN= YLW= BLU= N=
 fi
 
 step() { printf '\n%s==>%s %s%s%s\n' "$BLU" "$N" "$B" "$*" "$N"; }
 info() { printf '    %s\n' "$*"; }
-ok()   { printf '    %s✓%s %s\n' "$GRN" "$N" "$*"; }
+ok() { printf '    %s✓%s %s\n' "$GRN" "$N" "$*"; }
 skip() { printf '    %s·%s %s\n' "$DIM" "$N" "$*"; }
 warn() { printf '    %s!%s %s\n' "$YLW" "$N" "$*" >&2; }
-die()  { printf '\n%serror:%s %s\n' "$RED" "$N" "$*" >&2; exit 1; }
+die() {
+  printf '\n%serror:%s %s\n' "$RED" "$N" "$*" >&2
+  exit 1
+}
 
 run() {
-  if (( DRY_RUN )); then
+  if ((DRY_RUN)); then
     printf '    %s$ %s%s\n' "$DIM" "$*" "$N"
   else
     "$@"
@@ -89,7 +101,7 @@ usage: ./install.sh [options]
       --skip-aur      skip the AUR helper and the AUR package install
       --skip-dotfiles skip linking configs into ~/.config
       --skip-services skip enabling systemd units
-      --skip-shell    skip oh-my-zsh, rustup and the login-shell change
+      --skip-shell    skip oh-my-zsh, fzf-tab, rustup and the login-shell change
       --skip-sddm     skip installing the greeter theme
       --skip-cli      skip building the zenix CLI
       --skip-tools    skip pnpm and Claude Code
@@ -99,25 +111,31 @@ usage: ./install.sh [options]
 USAGE
 }
 
-while (( $# )); do
+while (($#)); do
   case "$1" in
-    -n|--dry-run)     DRY_RUN=1 ;;
-    # Everything that writes configuration, nothing that installs software.
-    # Listed before the --skip-* cases on purpose: a later --skip-grub (or
-    # any other) still overrides it, so the two compose.
-    --configs-only)   DO_PACMAN=0 DO_AUR=0 DO_SHELL=0 DO_TOOLS=0 DO_CLI=0 DO_SERVICES=0 ;;
-    --skip-packages)  DO_PACMAN=0 ;;
-    --skip-aur)       DO_AUR=0 ;;
-    --skip-dotfiles)  DO_DOTFILES=0 ;;
-    --skip-services)  DO_SERVICES=0 ;;
-    --skip-shell)     DO_SHELL=0 ;;
-    --skip-sddm)      DO_SDDM=0 ;;
-    --skip-cli)       DO_CLI=0 ;;
-    --skip-tools)     DO_TOOLS=0 ;;
-    --skip-webapps)   DO_WEBAPPS=0 ;;
-    --skip-grub)      DO_GRUB=0 ;;
-    -h|--help)        usage; exit 0 ;;
-    *)                usage >&2; die "unknown option: $1" ;;
+  -n | --dry-run) DRY_RUN=1 ;;
+  # Everything that writes configuration, nothing that installs software.
+  # Listed before the --skip-* cases on purpose: a later --skip-grub (or
+  # any other) still overrides it, so the two compose.
+  --configs-only) DO_PACMAN=0 DO_AUR=0 DO_SHELL=0 DO_TOOLS=0 DO_CLI=0 DO_SERVICES=0 ;;
+  --skip-packages) DO_PACMAN=0 ;;
+  --skip-aur) DO_AUR=0 ;;
+  --skip-dotfiles) DO_DOTFILES=0 ;;
+  --skip-services) DO_SERVICES=0 ;;
+  --skip-shell) DO_SHELL=0 ;;
+  --skip-sddm) DO_SDDM=0 ;;
+  --skip-cli) DO_CLI=0 ;;
+  --skip-tools) DO_TOOLS=0 ;;
+  --skip-webapps) DO_WEBAPPS=0 ;;
+  --skip-grub) DO_GRUB=0 ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  *)
+    usage >&2
+    die "unknown option: $1"
+    ;;
   esac
   shift
 done
@@ -136,10 +154,10 @@ resolve_wallpaper() {
     # Prefer png/jpg: hyprpaper reads webp fine, but the greeter falls back to
     # this image and Qt needs qt6-imageformats for webp, which pacman.txt omits.
     WALLPAPER_SRC="$(find "$REPO/assets/wallpaper" -maxdepth 1 -type f \
-                       \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) \
-                     2>/dev/null | sort | head -1)"
+      \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) \
+      2>/dev/null | sort | head -1)"
     [[ -n "$WALLPAPER_SRC" ]] || WALLPAPER_SRC="$(find "$REPO/assets/wallpaper" \
-                                   -maxdepth 1 -type f 2>/dev/null | sort | head -1)"
+      -maxdepth 1 -type f 2>/dev/null | sort | head -1)"
   fi
 
   if [[ -z "$WALLPAPER_SRC" || ! -f "$WALLPAPER_SRC" ]]; then
@@ -175,7 +193,7 @@ resolve_greeter_wallpaper() {
 preflight() {
   step "Preflight"
 
-  (( EUID != 0 )) || die "run this as your normal user, not root — it uses sudo where it needs to."
+  ((EUID != 0)) || die "run this as your normal user, not root — it uses sudo where it needs to."
   command -v pacman >/dev/null || die "pacman not found; this script only targets Arch."
   [[ -f "$REPO/packages/pacman.txt" ]] || die "packages/pacman.txt missing — run this from inside the repo."
 
@@ -192,18 +210,18 @@ preflight() {
   else
     warn "no image in assets/wallpaper/; hyprpaper will be blank"
   fi
-  [[ -n "$GREETER_WALLPAPER_SRC" ]] \
-    && info "greeter: $(basename "$GREETER_WALLPAPER_SRC")" \
-    || warn "no greeter wallpaper; the login screen falls back to a flat colour"
+  [[ -n "$GREETER_WALLPAPER_SRC" ]] &&
+    info "greeter: $(basename "$GREETER_WALLPAPER_SRC")" ||
+    warn "no greeter wallpaper; the login screen falls back to a flat colour"
 
   info "repo:    $REPO"
   info "configs: $CONFIG"
   info "backups: $BACKUP"
 
-  (( DRY_RUN )) && warn "dry run — nothing will be changed." || true
+  ((DRY_RUN)) && warn "dry run — nothing will be changed." || true
 
   # Take the sudo prompt now rather than in the middle of a long build.
-  (( DRY_RUN )) || sudo -v
+  ((DRY_RUN)) || sudo -v
 }
 
 # --------------------------------------------------------------- packages ----
@@ -220,9 +238,9 @@ configure_pacman() {
     run sudo sed -i '/^#\[multilib\]$/{s/^#//; n; s/^#//}' /etc/pacman.conf
   fi
 
-  grep -qE '^\s*Color' /etc/pacman.conf \
-    && skip "Color already set" \
-    || run sudo sed -i 's/^#\s*Color/Color/' /etc/pacman.conf
+  grep -qE '^\s*Color' /etc/pacman.conf &&
+    skip "Color already set" ||
+    run sudo sed -i 's/^#\s*Color/Color/' /etc/pacman.conf
 
   if grep -qE '^\s*ParallelDownloads' /etc/pacman.conf; then
     skip "ParallelDownloads already set"
@@ -265,7 +283,7 @@ install_repo_packages() {
     if in_repos "$p"; then from_repo+=("$p"); else not_in_repo+=("$p"); fi
   done
 
-  if (( ${#from_repo[@]} )); then
+  if ((${#from_repo[@]})); then
     info "${#from_repo[@]} available in the configured repos"
     if ! run sudo pacman -S --needed --noconfirm "${from_repo[@]}"; then
       # One bad name shouldn't sink the batch — retry individually to find it.
@@ -276,7 +294,7 @@ install_repo_packages() {
     fi
   fi
 
-  if (( ${#not_in_repo[@]} )); then
+  if ((${#not_in_repo[@]})); then
     # packages/pacman.txt is checked against core/extra/multilib, so this
     # should be empty — it catches names that were dropped or renamed upstream.
     warn "${#not_in_repo[@]} not in any repo, deferring to the AUR: ${not_in_repo[*]}"
@@ -298,7 +316,7 @@ install_aur_helper() {
   done
 
   local args=()
-  (( DRY_RUN )) && args+=(--dry-run) || true
+  ((DRY_RUN)) && args+=(--dry-run) || true
   run_script "$REPO/scripts/install-yay.sh" "${args[@]}"
   AUR_HELPER=yay
 }
@@ -306,7 +324,8 @@ install_aur_helper() {
 # The yay installer prints its own step header, so call it directly rather than
 # through run() even on a dry run — it honours --dry-run itself.
 run_script() {
-  local script="$1"; shift
+  local script="$1"
+  shift
   [[ -x "$script" ]] || die "missing or not executable: $script"
   "$script" "$@" || die "$(basename "$script") failed"
 }
@@ -332,9 +351,9 @@ install_aur_packages() {
     fi
     info "building $p"
     case "$AUR_HELPER" in
-      yay)  run yay  -S --needed --noconfirm --answerdiff=None --answeredit=None --removemake "$p" || FAILED+=("$p (aur)") ;;
-      paru) run paru -S --needed --noconfirm --skipreview "$p" || FAILED+=("$p (aur)") ;;
-      *)    FAILED+=("$p (aur — no helper)") ;;
+    yay) run yay -S --needed --noconfirm --answerdiff=None --answeredit=None --removemake "$p" || FAILED+=("$p (aur)") ;;
+    paru) run paru -S --needed --noconfirm --skipreview "$p" || FAILED+=("$p (aur)") ;;
+    *) FAILED+=("$p (aur — no helper)") ;;
     esac
   done
 }
@@ -345,7 +364,10 @@ install_aur_packages() {
 link() {
   local src="$1" dest="$2"
 
-  [[ -e "$src" ]] || { warn "missing in repo, skipping: $src"; return; }
+  [[ -e "$src" ]] || {
+    warn "missing in repo, skipping: $src"
+    return
+  }
 
   if [[ -L "$dest" && "$(readlink -f "$dest")" == "$(readlink -f "$src")" ]]; then
     skip "${dest/#$HOME/\~} already linked"
@@ -380,32 +402,32 @@ link_dotfiles() {
   step "Linking dotfiles"
 
   retire "$CONFIG/hypr/hyprland.conf" "superseded by hyprland.lua"
-  retire "$CONFIG/wofi/power.sh"      "superseded by zenix-shell"
-  retire "$CONFIG/wofi/bluetooth.sh"  "superseded by zenix-shell"
-  retire "$CONFIG/waybar/config"      "superseded by config.jsonc"
+  retire "$CONFIG/wofi/power.sh" "superseded by zenix-shell"
+  retire "$CONFIG/wofi/bluetooth.sh" "superseded by zenix-shell"
+  retire "$CONFIG/waybar/config" "superseded by config.jsonc"
 
   # hyprland: the .lua config is the live one; hyprpaper.conf is generated
   # below because it needs an absolute wallpaper path.
-  link "$REPO/hypr/hyprland.lua"  "$CONFIG/hypr/hyprland.lua"
+  link "$REPO/hypr/hyprland.lua" "$CONFIG/hypr/hyprland.lua"
   link "$REPO/hypr/hypridle.conf" "$CONFIG/hypr/hypridle.conf"
 
   # waybar and wofi are renamed on the way in
   link "$REPO/waybar/waybar-config.jsonc" "$CONFIG/waybar/config.jsonc"
-  link "$REPO/waybar/waybar-style.css"    "$CONFIG/waybar/style.css"
+  link "$REPO/waybar/waybar-style.css" "$CONFIG/waybar/style.css"
   [[ -s "$CONFIG/waybar/zenix-modules.json" ]] || run cp "$REPO/waybar/modules.json" "$CONFIG/waybar/zenix-modules.json"
   [[ -e "$CONFIG/waybar/zenix-notch.css" ]] || run touch "$CONFIG/waybar/zenix-notch.css"
   # linked as a directory so new scripts are picked up without editing this
   # list; the modules shell out to statbar.sh and agenda.py
-  link "$REPO/waybar/scripts"             "$CONFIG/waybar/scripts"
-  link "$REPO/wofi/config"                "$CONFIG/wofi/config"
-  link "$REPO/wofi/style.css"             "$CONFIG/wofi/style.css"
+  link "$REPO/waybar/scripts" "$CONFIG/waybar/scripts"
+  link "$REPO/wofi/config" "$CONFIG/wofi/config"
+  link "$REPO/wofi/style.css" "$CONFIG/wofi/style.css"
 
   # ghostty 1.2+ reads config.ghostty; `theme =` names a file under themes/.
   # The directory is linked rather than one theme inside it, so every theme in
   # the repo is available and that one line is the only thing selecting between
   # them.
-  link "$REPO/ghostty/config.ghostty"  "$CONFIG/ghostty/config.ghostty"
-  link "$REPO/ghostty/themes"          "$CONFIG/ghostty/themes"
+  link "$REPO/ghostty/config.ghostty" "$CONFIG/ghostty/config.ghostty"
+  link "$REPO/ghostty/themes" "$CONFIG/ghostty/themes"
 
   # nvim goes in whole so lazy-lock.json stays under version control
   link "$REPO/nvim" "$CONFIG/nvim"
@@ -454,8 +476,8 @@ link_dotfiles() {
 
   # tmux-sessionizer: the script goes on PATH under its conventional name, which
   # is also what Ctrl-F in zsh and prefix+f in tmux both call.
-  link "$REPO/zsh/tmux-sessioniser.sh"     "$HOME/.local/bin/tmux-sessionizer"
-  link "$REPO/zsh/tmux-sessionizer.conf"   "$CONFIG/tmux-sessionizer/tmux-sessionizer.conf"
+  link "$REPO/zsh/tmux-sessioniser.sh" "$HOME/.local/bin/tmux-sessionizer"
+  link "$REPO/zsh/tmux-sessionizer.conf" "$CONFIG/tmux-sessionizer/tmux-sessionizer.conf"
 
   write_zshenv
   write_qt6ct_conf
@@ -473,17 +495,20 @@ write_qt6ct_conf() {
   local dest="$CONFIG/qt6ct/qt6ct.conf"
   local src="$REPO/qt6ct/qt6ct.conf"
 
-  [[ -f "$src" ]] || { warn "missing in repo, skipping: $src"; return; }
+  [[ -f "$src" ]] || {
+    warn "missing in repo, skipping: $src"
+    return
+  }
 
   # Earlier installs linked this file; a link would send the placeholder back
   # into the repo the first time anything wrote through it.
   [[ -L "$dest" ]] && run rm -f "$dest"
 
   run mkdir -p "$CONFIG/qt6ct"
-  if (( DRY_RUN )); then
+  if ((DRY_RUN)); then
     printf '    %s$ write %s%s\n' "$DIM" "$dest" "$N"
   else
-    sed -e "s|__HOME__|$HOME|g" "$src" > "$dest"
+    sed -e "s|__HOME__|$HOME|g" "$src" >"$dest"
   fi
   ok "~/.config/qt6ct/qt6ct.conf written"
 }
@@ -504,7 +529,7 @@ patch_tmux_theme() {
     return
   fi
 
-  if (( DRY_RUN )); then
+  if ((DRY_RUN)); then
     printf '    %s$ install %s over %s%s\n' "$DIM" "$theme" "$dest" "$N"
     return
   fi
@@ -524,10 +549,10 @@ write_zshenv() {
     run cp "$dest" "$BACKUP/.zshenv"
   fi
 
-  if (( DRY_RUN )); then
+  if ((DRY_RUN)); then
     printf '    %s$ write %s%s\n' "$DIM" "$dest" "$N"
   else
-    cat > "$dest" <<'ZSHENV'
+    cat >"$dest" <<'ZSHENV'
 # Generated by zenix install.sh. Always read first by zsh, regardless of
 # ZDOTDIR. Its only job is to point the rest of zsh's startup files
 # (.zprofile, .zshrc, .zlogin) at the XDG location instead of $HOME.
@@ -549,11 +574,11 @@ write_hyprpaper_conf() {
   fi
 
   run mkdir -p "$CONFIG/hypr"
-  if (( DRY_RUN )); then
+  if ((DRY_RUN)); then
     printf '    %s$ write %s (wallpaper %s)%s\n' "$DIM" "$dest" "$paper" "$N"
   else
     sed -e "s|^\( *\)path = .*|\1path = $paper|" \
-        "$REPO/hypr/hyprpaper.conf" > "$dest"
+      "$REPO/hypr/hyprpaper.conf" >"$dest"
   fi
   ok "~/.config/hypr/hyprpaper.conf written"
 }
@@ -570,11 +595,11 @@ write_hyprlock_conf() {
   fi
 
   run mkdir -p "$CONFIG/hypr"
-  if (( DRY_RUN )); then
+  if ((DRY_RUN)); then
     printf '    %s$ write %s (background %s)%s\n' "$DIM" "$dest" "$GREETER_WALLPAPER_DEST" "$N"
   else
     sed -e "s|^\([[:space:]]*\)path = .*|\1path = $GREETER_WALLPAPER_DEST|" \
-        "$REPO/hypr/hyprlock.conf" > "$dest"
+      "$REPO/hypr/hyprlock.conf" >"$dest"
   fi
   ok "~/.config/hypr/hyprlock.conf written"
 }
@@ -601,7 +626,7 @@ setup_shell() {
     skip "oh-my-zsh already installed"
   else
     info "installing oh-my-zsh (unattended)"
-    if (( DRY_RUN )); then
+    if ((DRY_RUN)); then
       printf '    %s$ sh -c "$(curl -fsSL .../install.sh)" "" --unattended --keep-zshrc%s\n' "$DIM" "$N"
     else
       # --keep-zshrc: our own .zshrc is already linked and sources oh-my-zsh
@@ -609,6 +634,14 @@ setup_shell() {
         "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" \
         "" --unattended --keep-zshrc || FAILED+=("oh-my-zsh")
     fi
+  fi
+
+  local fzf_tab="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/fzf-tab"
+  if [[ -d "$fzf_tab" ]]; then
+    skip "fzf-tab already installed"
+  else
+    info "installing fzf-tab"
+    run git clone --depth 1 https://github.com/Aloxaf/fzf-tab "$fzf_tab" || FAILED+=("fzf-tab")
   fi
 
   # .zshenv sources ~/.cargo/env, which rustup creates on first toolchain install
@@ -713,7 +746,7 @@ install_grub_theme() {
 verify_grub_theme() {
   local cfg=/boot/grub/grub.cfg
 
-  if (( DRY_RUN )); then
+  if ((DRY_RUN)); then
     printf '    %s$ (verify %s references the theme)%s\n' "$DIM" "$cfg" "$N"
     return
   fi
@@ -727,13 +760,13 @@ verify_grub_theme() {
   fi
 
   local missing=()
-  grep -q '^insmod gfxmenu'  <<<"$content" || missing+=("insmod gfxmenu")
-  grep -q '^set theme='      <<<"$content" || missing+=("set theme=")
-  grep -q 'themes/zenix'     <<<"$content" || missing+=("a themes/zenix path")
-  grep -qE '^[[:space:]]*loadfont.*zenix.*\.pf2' <<<"$content" \
-    || missing+=("loadfont for the theme fonts")
+  grep -q '^insmod gfxmenu' <<<"$content" || missing+=("insmod gfxmenu")
+  grep -q '^set theme=' <<<"$content" || missing+=("set theme=")
+  grep -q 'themes/zenix' <<<"$content" || missing+=("a themes/zenix path")
+  grep -qE '^[[:space:]]*loadfont.*zenix.*\.pf2' <<<"$content" ||
+    missing+=("loadfont for the theme fonts")
 
-  if (( ${#missing[@]} == 0 )); then
+  if ((${#missing[@]} == 0)); then
     ok "verified: grub.cfg loads the theme"
     info "$(grep -m1 '^set theme=' <<<"$content")"
     return
@@ -747,18 +780,18 @@ verify_grub_theme() {
   theme_line="$(grep -E '^[[:space:]]*GRUB_THEME=' /etc/default/grub || true)"
   warn "  GRUB_THEME is: ${theme_line:-<unset>}"
 
-  grep -qE '^[[:space:]]*GRUB_TERMINAL_OUTPUT=gfxterm' /etc/default/grub \
-    || warn "  GRUB_TERMINAL_OUTPUT is not gfxterm — only gfxterm draws themes"
-  grep -qE '^[[:space:]]*GRUB_TERMINAL=' /etc/default/grub \
-    && warn "  GRUB_TERMINAL= is set and overrides GRUB_TERMINAL_OUTPUT" || true
-  [[ -r /boot/grub/themes/zenix/theme.txt ]] \
-    || warn "  /boot/grub/themes/zenix/theme.txt is missing or unreadable"
+  grep -qE '^[[:space:]]*GRUB_TERMINAL_OUTPUT=gfxterm' /etc/default/grub ||
+    warn "  GRUB_TERMINAL_OUTPUT is not gfxterm — only gfxterm draws themes"
+  grep -qE '^[[:space:]]*GRUB_TERMINAL=' /etc/default/grub &&
+    warn "  GRUB_TERMINAL= is set and overrides GRUB_TERMINAL_OUTPUT" || true
+  [[ -r /boot/grub/themes/zenix/theme.txt ]] ||
+    warn "  /boot/grub/themes/zenix/theme.txt is missing or unreadable"
 
   # 00_header drops the theme silently when grub-probe cannot describe the
   # filesystem holding it.
   if command -v grub-probe >/dev/null; then
-    sudo grub-probe -t fs /boot/grub/themes/zenix/theme.txt >/dev/null 2>&1 \
-      || warn "  grub-probe cannot read the filesystem holding the theme"
+    sudo grub-probe -t fs /boot/grub/themes/zenix/theme.txt >/dev/null 2>&1 ||
+      warn "  grub-probe cannot read the filesystem holding the theme"
   fi
 
   FAILED+=("grub theme (not referenced in grub.cfg)")
@@ -773,7 +806,8 @@ verify_grub_theme() {
 # Python (PEP 668). Extra pipx flags are passed through for projects that need
 # --system-site-packages so the venv can import gi from python-gobject.
 build_python_project() {
-  local dir="$1" binary="$2"; shift 2
+  local dir="$1" binary="$2"
+  shift 2
   local pipx_args=("$@")
 
   if ! python3 -c 'import build' 2>/dev/null; then
@@ -784,25 +818,32 @@ build_python_project() {
 
   # --no-isolation: build against the repo packages rather than pulling a
   # toolchain from PyPI into a throwaway env.
-  if (( DRY_RUN )); then
+  if ((DRY_RUN)); then
     printf '    %s$ (cd %s && python3 -m build --wheel --no-isolation)%s\n' "$DIM" "$dir" "$N"
   else
-    ( cd "$dir" && rm -rf dist && python3 -m build --wheel --no-isolation ) \
-      || { warn "$binary: wheel build failed"; FAILED+=("$binary (build)"); return 1; }
+    (cd "$dir" && rm -rf dist && python3 -m build --wheel --no-isolation) ||
+      {
+        warn "$binary: wheel build failed"
+        FAILED+=("$binary (build)")
+        return 1
+      }
   fi
 
   local wheel
   wheel="$(find "$dir/dist" -name '*.whl' 2>/dev/null | sort | tail -1)"
-  if [[ -z "$wheel" ]] && ! (( DRY_RUN )); then
+  if [[ -z "$wheel" ]] && ! ((DRY_RUN)); then
     warn "$binary: no wheel produced"
     FAILED+=("$binary (no wheel)")
     return 1
   fi
 
-  if command -v pipx >/dev/null || (( DRY_RUN )); then
+  if command -v pipx >/dev/null || ((DRY_RUN)); then
     run pipx uninstall "$binary" >/dev/null 2>&1 || true
-    run env UV_NO_CACHE=1 PIP_NO_CACHE_DIR=1 pipx install --force "${pipx_args[@]}" "${wheel:-$dir}" \
-      || { FAILED+=("$binary (pipx)"); return 1; }
+    run env UV_NO_CACHE=1 PIP_NO_CACHE_DIR=1 pipx install --force "${pipx_args[@]}" "${wheel:-$dir}" ||
+      {
+        FAILED+=("$binary (pipx)")
+        return 1
+      }
   else
     warn "pipx missing; installing $binary into a venv under ~/.local/share"
     local venv="$HOME/.local/share/$binary"
@@ -819,7 +860,7 @@ build_python_project() {
 # a theme can be installed correctly and still never appear. Name the file that
 # actually decides it rather than trusting the prefix.
 verify_sddm_theme() {
-  if (( DRY_RUN )); then
+  if ((DRY_RUN)); then
     printf '    %s$ (verify no later conf.d file overrides Current=)%s\n' "$DIM" "$N"
     return
   fi
@@ -890,7 +931,7 @@ install_webapps() {
   local icon_files=("$src"/icons/*.png)
   shopt -u nullglob
 
-  if (( ${#entries[@]} == 0 )); then
+  if ((${#entries[@]} == 0)); then
     skip "no web apps declared"
     return
   fi
@@ -934,7 +975,7 @@ install_webapps() {
 
 # Run a shell pipeline that `run` cannot express as an argv list.
 run_pipeline() {
-  if (( DRY_RUN )); then
+  if ((DRY_RUN)); then
     printf '    %s$ %s%s\n' "$DIM" "$1" "$N"
     return 0
   fi
@@ -1014,25 +1055,29 @@ install_cli() {
 
   # --no-isolation: build against the repo packages rather than pulling a
   # toolchain from PyPI into a throwaway env.
-  if (( DRY_RUN )); then
+  if ((DRY_RUN)); then
     printf '    %s$ (cd %s/cli && python3 -m build --wheel --no-isolation)%s\n' "$DIM" "$REPO" "$N"
   else
-    ( cd "$REPO/cli" && rm -rf dist && python3 -m build --wheel --no-isolation ) \
-      || { warn "wheel build failed; skipping the CLI"; FAILED+=("zenix cli (build)"); return; }
+    (cd "$REPO/cli" && rm -rf dist && python3 -m build --wheel --no-isolation) ||
+      {
+        warn "wheel build failed; skipping the CLI"
+        FAILED+=("zenix cli (build)")
+        return
+      }
   fi
 
   local wheel
   wheel="$(find "$REPO/cli/dist" -name 'zenix-*.whl' 2>/dev/null | sort | tail -1)"
-  if [[ -z "$wheel" ]] && ! (( DRY_RUN )); then
+  if [[ -z "$wheel" ]] && ! ((DRY_RUN)); then
     warn "no wheel produced; skipping the CLI"
     FAILED+=("zenix cli (no wheel)")
     return
   fi
 
-  if command -v pipx >/dev/null || (( DRY_RUN )); then
+  if command -v pipx >/dev/null || ((DRY_RUN)); then
     run pipx uninstall zenix >/dev/null 2>&1 || true
-    run env UV_NO_CACHE=1 PIP_NO_CACHE_DIR=1 pipx install --force "${wheel:-$REPO/cli}" \
-      || FAILED+=("zenix cli (pipx)")
+    run env UV_NO_CACHE=1 PIP_NO_CACHE_DIR=1 pipx install --force "${wheel:-$REPO/cli}" ||
+      FAILED+=("zenix cli (pipx)")
   else
     warn "pipx missing; installing into a venv at ~/.local/share/zenix instead"
     run python3 -m venv "$HOME/.local/share/zenix"
@@ -1086,8 +1131,8 @@ install_sddm_theme() {
 # --------------------------------------------------------------- services ----
 
 unit_exists() {
-  systemctl list-unit-files "$1" >/dev/null 2>&1 \
-    && [[ -n "$(systemctl list-unit-files --no-legend "$1" 2>/dev/null)" ]]
+  systemctl list-unit-files "$1" >/dev/null 2>&1 &&
+    [[ -n "$(systemctl list-unit-files --no-legend "$1" 2>/dev/null)" ]]
 }
 
 enable_system_unit() {
@@ -1121,14 +1166,14 @@ enable_services() {
 
   local unit
   for unit in NetworkManager.service bluetooth.service sddm.service cronie.service \
-              systemd-timesyncd.service avahi-daemon.service acpid.service \
-              power-profiles-daemon.service docker.service tailscaled.service \
-              cups.socket ufw.service; do
+    systemd-timesyncd.service avahi-daemon.service acpid.service \
+    power-profiles-daemon.service docker.service tailscaled.service \
+    cups.socket ufw.service; do
     enable_system_unit "$unit"
   done
 
   for unit in pipewire.socket pipewire-pulse.socket wireplumber.service \
-              xdg-user-dirs.service; do
+    xdg-user-dirs.service; do
     enable_user_unit "$unit"
   done
 
@@ -1188,7 +1233,7 @@ install_logind_conf() {
 summary() {
   step "Done"
 
-  if (( ${#FAILED[@]} )); then
+  if ((${#FAILED[@]})); then
     warn "${#FAILED[@]} item(s) did not install:"
     printf '      - %s\n' "${FAILED[@]}" >&2
     echo
@@ -1214,29 +1259,31 @@ EOF
 main() {
   preflight
 
-  if (( DO_PACMAN )); then
+  if ((DO_PACMAN)); then
     configure_pacman
     install_repo_packages
   else
     skip "packages skipped"
   fi
 
-  if (( DO_AUR )); then
+  if ((DO_AUR)); then
     install_aur_helper
     install_aur_packages
   else
     skip "AUR skipped"
   fi
 
-  if (( DO_DOTFILES )); then link_dotfiles;   else skip "dotfiles skipped"; fi
-  if (( DO_SHELL ));    then setup_shell;     else skip "shell setup skipped"; fi
-  if (( DO_SDDM ));     then install_sddm_theme; else skip "sddm theme skipped"; fi
-  if (( DO_TOOLS ));    then install_user_tools; else skip "user tooling skipped"; fi
-  if (( DO_WEBAPPS )); then install_webapps; install_user_units;
-                       else skip "web apps skipped"; fi
-  if (( DO_GRUB ));    then install_grub_theme; else skip "grub theme skipped"; fi
-  if (( DO_CLI ));      then install_cli;        else skip "cli skipped"; fi
-  if (( DO_SERVICES )); then enable_services; else skip "services skipped"; fi
+  if ((DO_DOTFILES)); then link_dotfiles; else skip "dotfiles skipped"; fi
+  if ((DO_SHELL)); then setup_shell; else skip "shell setup skipped"; fi
+  if ((DO_SDDM)); then install_sddm_theme; else skip "sddm theme skipped"; fi
+  if ((DO_TOOLS)); then install_user_tools; else skip "user tooling skipped"; fi
+  if ((DO_WEBAPPS)); then
+    install_webapps
+    install_user_units
+  else skip "web apps skipped"; fi
+  if ((DO_GRUB)); then install_grub_theme; else skip "grub theme skipped"; fi
+  if ((DO_CLI)); then install_cli; else skip "cli skipped"; fi
+  if ((DO_SERVICES)); then enable_services; else skip "services skipped"; fi
 
   summary
 }

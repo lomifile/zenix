@@ -83,6 +83,7 @@ fi
 
 # --- misc (was in fish_variables) ---
 export VIRTUAL_ENV_DISABLE_PROMPT=true
+export SHARP_IGNORE_GLOBAL_LIBVIPS=1
 
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="dstufft"
@@ -133,6 +134,17 @@ export FZF_CTRL_R_OPTS="
 "
 
 source <(fzf --zsh)
+
+if [[ -f $ZSH/custom/plugins/fzf-tab/fzf-tab.plugin.zsh ]]; then
+  zstyle -d ':completion:*:*:*:*:*' menu
+  zstyle ':completion:*' menu no
+  zstyle ':completion:*:descriptions' format '[%d]'
+  zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+  zstyle ':fzf-tab:*' use-fzf-default-opts yes
+  zstyle ':fzf-tab:*' switch-group '<' '>'
+  zstyle ':fzf-tab:complete:(cd|z|__zoxide_z):*' fzf-preview 'eza --tree --level=2 --color=always $realpath'
+  source $ZSH/custom/plugins/fzf-tab/fzf-tab.plugin.zsh
+fi
 
 _zsh_plugins=/usr/share/zsh/plugins
 
